@@ -21,6 +21,7 @@ const sectionPages = [
   ['research', 'Research', '#research'],
   ['publications', 'Publications', '#publications'],
   ['people', 'People', '#people'],
+  ['people/professional-service', 'Professional Service', '#professional-service'],
   ['grants', 'Grants and Sponsored Projects', '#grants'],
   ['news', 'Lab News', '#news'],
   ['opportunities', 'Academic Opportunities', '#opportunities'],
@@ -118,6 +119,7 @@ function simplifyStaticControls($) {
 }
 
 function promoteHeading($element) {
+  if ($element.find('h1').length) return
   const heading = $element.find('h2').first()
   if (heading.length) heading.replaceWith(`<h1${heading.attr('id') ? ` id="${heading.attr('id')}"` : ''}>${heading.html()}</h1>`)
 }

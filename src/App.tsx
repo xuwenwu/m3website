@@ -51,6 +51,7 @@ import andersTorgersonImage from './assets/team/anders-torgerson.webp'
 import wenwuImage from './assets/team/wenwu-xu.jpg'
 import LifeJourney from './LifeJourney'
 import ConferenceJourney from './ConferenceJourney'
+import ProfessionalService, { professionalServiceRoute } from './ProfessionalService'
 import shahrierImage from './assets/team/shahrier-hasan.jpg'
 import katherineImage from './assets/team/katherine-whitmore.jpeg'
 import sherwinImage from './assets/team/sherwin-navindaran.webp'
@@ -1256,6 +1257,9 @@ function App({ initialPath, staticMode = false }: AppProps) {
       </nav>
 
       <main id="main-content" tabIndex={-1}>
+        {pathname === sitePath(professionalServiceRoute) && (
+          <ProfessionalService language={language} appointmentUrl={sitePath('/news/2026-tms-program-committee-mpmd-council/')} />
+        )}
         <section className="hero-section" id="home">
           <img src={heroImage} alt="" className="hero-bg" decoding="async" fetchPriority="high" />
           <div className="hero-copy">
@@ -1601,6 +1605,14 @@ function App({ initialPath, staticMode = false }: AppProps) {
                           {person.project && <p><strong>{tx('Project:')}</strong> {tx(person.project)}</p>}
                           {person.currentPosition && <p><strong>{tx('Current position:')}</strong> {tx(person.currentPosition)}</p>}
                           <p>{tx(person.body)}</p>
+                          {person.slug === 'wenwu-xu' && (
+                            <p className="person-service-link">
+                              <a className="service-text-link" href={sitePath(professionalServiceRoute)}>
+                                {language === 'zh-TW' ? '專業服務' : 'Professional Service'}
+                              </a>
+                              <span>{language === 'zh-TW' ? '期刊編輯、同儕審查與 TMS 學會服務' : 'Journal editing, peer review, and TMS leadership'}</span>
+                            </p>
+                          )}
                           <div className="inline-tags">
                             {person.tags.map((tag) => <span key={tag}>{tx(tag)}</span>)}
                           </div>

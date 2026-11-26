@@ -1,10 +1,13 @@
 import type { Language } from './i18n'
 import { conferenceTimeline } from './data/conferenceJourney'
+import { professionalServiceRoute } from './ProfessionalService'
 
 export default function ConferenceJourney({ language, compact = false }: { language: Language; compact?: boolean }) {
   const chinese = language === 'zh-TW'
   const media = `${import.meta.env.BASE_URL}media/conference-journey/`
   const href = `${import.meta.env.BASE_URL}${chinese ? 'zh-TW/' : ''}people/#wenwu-xu-conference-journey`
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const tmsHref = `${base}${chinese ? '/zh-TW' : ''}${professionalServiceRoute}#tms-service-leadership`
   const title = chinese ? '我的學術會議之旅' : 'My conference journey'
 
   if (compact) return (
@@ -39,6 +42,7 @@ export default function ConferenceJourney({ language, compact = false }: { langu
         </a>
         <span>{chinese ? '附英文及繁體中文字幕；影片配樂為原創。' : 'English and Traditional Chinese subtitles · Original instrumental score'}</span>
       </p>
+      <p><a href={tmsHref}>{chinese ? '探索我的 TMS 學會服務與領導經歷' : 'Explore my TMS service and leadership'}</a></p>
       <details className="life-journey-timeline conference-journey-timeline">
         <summary>{chinese ? '閱讀會議時間軸與參與角色' : 'Read the conference timeline and roles'}</summary>
         <p>{chinese

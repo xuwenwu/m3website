@@ -25,6 +25,150 @@
   max-width: 1040px;
 }
 
+.professional-service {
+  background: var(--surface);
+}
+
+.service-inner {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.service-header.section-heading {
+  max-width: 710px;
+  margin-bottom: 24px;
+}
+
+.service-nav,
+.person-service-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+
+.service-nav {
+  margin-bottom: 26px;
+}
+
+.service-nav a,
+.service-text-link {
+  color: var(--red);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.person-service-link span,
+.service-video-info {
+  color: var(--muted);
+}
+
+.service-panel {
+  margin-bottom: 22px;
+  padding: clamp(20px, 4vw, 40px);
+  scroll-margin-top: 72px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.service-panel:last-child {
+  margin-bottom: 0;
+}
+
+.service-panel h2,
+.service-panel h3 {
+  margin: 0;
+  color: var(--ink);
+}
+
+.service-panel h2 {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.service-panel h3 {
+  font-size: 1.05rem;
+}
+
+.service-panel p {
+  margin: 8px 0 16px;
+  line-height: 1.6;
+}
+
+.service-editorial-grid,
+.service-tms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+}
+
+.service-editorial-grid {
+  margin-top: 23px;
+}
+
+.service-tms-grid {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  margin-top: 24px;
+}
+
+.service-tms-intro {
+  max-width: 74ch;
+}
+
+.service-tms-grid video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #17202b;
+}
+
+.service-panel .service-video-info {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+}
+
+.service-download {
+  max-width: 100%;
+  padding-block: 8px;
+}
+
+.service-download svg {
+  flex-shrink: 0;
+}
+
+.service-milestones ol {
+  margin: 12px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.service-milestones li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.service-milestones li strong {
+  color: var(--ink);
+}
+
+@media (max-width: 740px) {
+  .service-editorial-grid,
+  .service-tms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .service-milestones {
+    margin-top: 10px;
+  }
+}
+
 .topbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
