@@ -1346,8 +1346,39 @@
   border-left: 1px solid #ffffff;
 }
 
+#news-2026-darpa-mxo-spark-tank-pitch-day .news-card-media {
+  height: auto;
+  padding: 0;
+  justify-items: center;
+}
+
+#news-2026-darpa-mxo-spark-tank-pitch-day .news-card-media img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  object-fit: contain;
+}
+
 .news-card > div {
   padding: 20px;
+}
+
+#news-2026-tms-program-committee-mpmd-council .news-card-media {
+  height: auto;
+  padding: 0;
+}
+
+#news-2026-tms-program-committee-mpmd-council .news-card-media img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+
+.news-card .news-photo-caption {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .news-card :is(h3,[data-heading-level="3"]) {

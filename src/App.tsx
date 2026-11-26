@@ -38,6 +38,8 @@ import mesaSuraTepInstronImage from './assets/news/mesa-sura-tep-instron.jpg'
 import mesaSuraTepPresentationImage from './assets/news/mesa-sura-tep-presentation.jpg'
 import mesaSuraTepSamplePrepImage from './assets/news/mesa-sura-tep-sample-prep.jpg'
 import molssiActCmsWorkshopImage from './assets/news/molssi-act-cms-workshop.jpg'
+import darpaMxoSparkTankImage from './assets/news/darpa-mxo-spark-tank-2026.webp'
+import tms2026ConferenceImage from './assets/news/tms2026-wenwu-xu.webp'
 import skyImage from './assets/sky-soltero.jpg'
 import maraonBaniImage from './assets/team/maraon-bani.jpg'
 import adamMonroeImage from './assets/team/adam-monroe.jpg'
@@ -173,6 +175,8 @@ type NewsPost = {
   visibility: string
   image?: string
   images: string[]
+  imageAlt?: string
+  imageCaption?: string
   link?: string
   linkLabel?: string
   secondaryLink?: string
@@ -336,6 +340,8 @@ const imageRegistry: Record<string, string> = {
   'news/mesa-sura-tep-presentation': mesaSuraTepPresentationImage,
   'news/mesa-sura-tep-sample-prep': mesaSuraTepSamplePrepImage,
   'news/molssi-act-cms-workshop': molssiActCmsWorkshopImage,
+  'news/darpa-mxo-spark-tank-2026': darpaMxoSparkTankImage,
+  'news/tms2026-wenwu-xu': tms2026ConferenceImage,
   'sky-soltero': skyImage,
   'team/maraon-bani': maraonBaniImage,
   'team/adam-monroe': adamMonroeImage,
@@ -869,6 +875,8 @@ const newsPosts: NewsPost[] = Object.entries(newsModules)
       visibility: asString(entry.meta.visibility),
       image: primaryImage,
       images: galleryImages.length > 0 ? galleryImages : primaryImage ? [primaryImage] : [],
+      imageAlt: asString(entry.meta.imageAlt),
+      imageCaption: asString(entry.meta.imageCaption),
       link: asString(entry.meta.link),
       linkLabel: asString(entry.meta.linkLabel),
       secondaryLink: asString(entry.meta.secondaryLink),
@@ -1622,7 +1630,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
                       {post.images.map((image, index) => (
                         <img
                           src={image}
-                          alt=""
+                          alt={tx(post.imageAlt || '')}
                           loading="lazy"
                           decoding="async"
                           key={`${post.slug}-image-${index}`}
@@ -1631,6 +1639,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
                     </div>
                   )}
                   <div>
+                    {post.imageCaption && <p className="news-photo-caption">{tx(post.imageCaption)}</p>}
                     <span>{tx(post.category)}</span>
                     <h3><a href={sitePath(`/news/${post.slug}/`)}>{tx(post.title)}</a></h3>
                     <p className="date"><CalendarDays size={15} aria-hidden="true" />{formatDate(post.date, language)}</p>

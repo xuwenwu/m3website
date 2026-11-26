@@ -28,6 +28,8 @@ Publish `/new/` first and verify it. Publish root when the user explicitly autho
 
 Back up files that will be replaced and verify uploaded file hashes. Preserve server configuration, WordPress archives, server-managed analytics reports, and unrelated directories. Do not upload review fixtures, reports, private keys, `node_modules/`, or `.prerender/`.
 
+Keep the latest verified root-and-preview build pair and the original WordPress migration archive on cPanel. Store older deployment archives off-server, preserving their original relative paths and recording byte sizes and SHA-256 hashes. Verify downloaded copies before removing exact server archive files; preserve nonarchive analytics history and manifests. Remove transient upload ZIPs after successful extraction and live verification. Do not use broad age-based deletion or remove backup directories wholesale. The November 3, 2026 archive cleanup record is in `../drafts/storage-audit-20261103/`.
+
 The existing SSH configuration is in `scripts/deploy-cpanel-new.ps1` and `scripts/deploy-cpanel-root.ps1`. Private keys remain outside this repository.
 
 Each build publishes `site-release.json`, identifying its source Git commit, deployment base, and navigation version. Root and preview should have the same source commit and navigation version, with different bases.
