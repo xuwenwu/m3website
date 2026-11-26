@@ -21,6 +21,8 @@ const sectionPages = [
   ['research', 'Research', '#research'],
   ['publications', 'Publications', '#publications'],
   ['people', 'People', '#people'],
+  ['people/journey-to-sdsu', 'My Journey to SDSU', '#wenwu-xu-journey'],
+  ['people/conference-journey', 'My Conference Journey', '#wenwu-xu-conference-journey'],
   ['people/professional-service', 'Professional Service', '#professional-service'],
   ['grants', 'Grants and Sponsored Projects', '#grants'],
   ['news', 'Lab News', '#news'],

@@ -52,41 +52,43 @@ for (const file of files) {
   const isHomepage = label === 'index.html' || label === 'zh-TW/index.html'
   const isCollaborators = label === 'collaborators/index.html' || label === 'zh-TW/collaborators/index.html'
   const isPeople = label === 'people/index.html' || label === 'zh-TW/people/index.html'
+  const localizedBase = label.startsWith('zh-TW/') ? `${base}/zh-TW` : base
 
   if (isHomepage || isPeople) {
-    const journey = $('#wenwu-xu-journey')
-    const video = journey.find('video')
-    if (journey.length !== 1 || video.length !== 1 || video.attr('preload') !== 'none' || video.attr('autoplay') !== undefined || video.attr('playsinline') === undefined) failures.push(`${label}: journey video or its click-to-play controls are missing`)
-    if (journey.find('details li').length !== 13 || video.find('track').length !== 2) failures.push(`${label}: journey text timeline or bilingual milestone subtitles are missing`)
-    const media = [video.attr('poster'), video.find('source').attr('src'), ...video.find('track').toArray().map(node => $(node).attr('src'))]
-    for (const asset of media) {
-      const expected = `${base}/media/life-journey/`
-      if (!asset?.startsWith(expected)) failures.push(`${label}: journey media URL is outside this deployment`)
-      else {
-        try {
-          if (!(await stat(join('dist', asset.slice(base.length + 1)))).size) failures.push(`${label}: empty journey media ${asset}`)
-        } catch { failures.push(`${label}: missing journey media ${asset}`) }
-      }
+    const profile = $('#wenwu-xu')
+    const links = profile.find('.profile-links a')
+    const expected = [
+      '/people/journey-to-sdsu/',
+      '/people/conference-journey/',
+      '/people/professional-service/#editorial-peer-review',
+      '/people/professional-service/#tms-service-leadership',
+    ]
+    if (profile.length !== 1 || links.length !== expected.length || profile.find('video').length) failures.push(`${label}: principal investigator profile should contain four links with no embedded video`)
+    for (const [index, href] of expected.entries()) {
+      if (links.eq(index).attr('href') !== `${localizedBase}${href}`) failures.push(`${label}: profile link is missing or points outside this deployment/language: ${href}`)
     }
+    if (links.eq(0).attr('id') !== 'wenwu-xu-journey' || links.eq(1).attr('id') !== 'wenwu-xu-conference-journey') failures.push(`${label}: previous journey links have lost their fragment targets`)
   }
 
-  if (isHomepage) {
-    const conference = $('.conference-journey-preview')
-    const expected = `${base}${label.startsWith('zh-TW/') ? '/zh-TW' : ''}/people/#wenwu-xu-conference-journey`
-    if (conference.length !== 1 || conference.find('a').attr('href') !== expected || conference.find('video').length) failures.push(`${label}: compact conference-video link is missing or points outside this deployment/language`)
-  }
-  if (isPeople) {
-    const conference = $('#wenwu-xu-conference-journey')
-    const video = conference.find('video')
-    if (conference.length !== 1 || video.length !== 1 || video.attr('preload') !== 'none' || video.attr('autoplay') !== undefined || video.attr('playsinline') === undefined) failures.push(`${label}: conference video needs click-to-play inline controls`)
-    if (video.attr('width') !== '1920' || video.attr('height') !== '1080' || video.find('track').length !== 2) failures.push(`${label}: conference-video dimensions or bilingual subtitles are missing`)
-    if (conference.find('.conference-journey-timeline li').length !== 23 || conference.find('li.is-future').length !== 1) failures.push(`${label}: conference timeline or future-meeting label is missing`)
+  const unlocalizedLabel = label.replace(/^zh-TW\//, '')
+  const isLifeJourney = unlocalizedLabel === 'people/journey-to-sdsu/index.html'
+  const isConferenceJourney = unlocalizedLabel === 'people/conference-journey/index.html'
+  if (isLifeJourney || isConferenceJourney) {
+    const journey = $(isLifeJourney ? '#wenwu-xu-journey' : '#wenwu-xu-conference-journey')
+    const video = journey.find('video')
+    if (journey.length !== 1 || video.length !== 1 || video.attr('preload') !== 'none' || video.attr('autoplay') !== undefined || video.attr('playsinline') === undefined || video.attr('controls') === undefined) failures.push(`${label}: journey video needs click-to-play inline controls`)
+    if (video.attr('width') !== (isLifeJourney ? '1080' : '1920') || video.attr('height') !== '1080' || video.find('track[srclang="en"]').length !== 1 || video.find('track[srclang="zh-TW"]').length !== 1) failures.push(`${label}: video dimensions or bilingual subtitles are missing`)
+    if (journey.find('details li').length !== (isLifeJourney ? 13 : 23)) failures.push(`${label}: incomplete journey timeline`)
+    if (isConferenceJourney && journey.find('li.is-future').length !== 1) failures.push(`${label}: missing future-meeting label`)
+    if (journey.find('header a').attr('href') !== `${localizedBase}/people/#wenwu-xu`) failures.push(`${label}: missing link back to the author profile`)
+    if (isConferenceJourney && journey.find(`a[href="${localizedBase}/people/professional-service/#tms-service-leadership"]`).length !== 1) failures.push(`${label}: missing link to TMS Service & Leadership`)
     const media = [video.attr('poster'), video.find('source').attr('src'), ...video.find('track').toArray().map(node => $(node).attr('src'))]
+    const directory = isLifeJourney ? 'life-journey' : 'conference-journey'
     for (const asset of media) {
-      if (!asset?.startsWith(`${base}/media/conference-journey/`)) failures.push(`${label}: conference media URL is outside this deployment`)
+      if (!asset?.startsWith(`${base}/media/${directory}/`)) failures.push(`${label}: journey media URL is outside this deployment`)
       else {
-        try { if (!(await stat(join('dist', asset.slice(base.length + 1)))).size) failures.push(`${label}: empty conference asset ${asset}`) }
-        catch { failures.push(`${label}: missing conference asset ${asset}`) }
+        try { if (!(await stat(join('dist', asset.slice(base.length + 1)))).size) failures.push(`${label}: empty journey asset ${asset}`) }
+        catch { failures.push(`${label}: missing journey asset ${asset}`) }
       }
     }
   }

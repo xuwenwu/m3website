@@ -1,4 +1,7 @@
 import type { Language } from './i18n'
+import JourneyPage from './JourneyPage'
+
+export const lifeJourneyRoute = '/people/journey-to-sdsu/'
 
 const timeline = [
   ['1982–1996', 'Yiyang, Hunan · Growing up in China', '湖南益陽：在中國成長'],
@@ -16,30 +19,33 @@ const timeline = [
   ['2017–present', 'San Diego State University · Mechanical Engineering, M3 Lab', '聖地牙哥州立大學：機械工程學系、M3 實驗室'],
 ]
 
-export default function LifeJourney({ language }: { language: Language }) {
+export default function LifeJourney({ language, profileHref }: { language: Language; profileHref: string }) {
   const chinese = language === 'zh-TW'
   const media = `${import.meta.env.BASE_URL}media/life-journey/`
-  const title = chinese ? '我的 SDSU 之旅' : 'My journey to SDSU'
+  const title = chinese ? '我的 SDSU 之旅' : 'My Journey to SDSU'
+  const intro = chinese
+    ? '從湖南到聖地牙哥：用一段輕鬆的動畫，回顧我的求學、研究與教學旅程。'
+    : 'From Hunan to San Diego, an animated look at my education, research, and teaching journey.'
+  const video = `${media}wenwu-xu-journey-v4.mp4`
   return (
-    <section className="life-journey" id="wenwu-xu-journey" aria-labelledby="life-journey-title">
-      <h5 id="life-journey-title">{title}</h5>
-      <p>{chinese
-        ? '從湖南到聖地牙哥：用一段輕鬆的動畫，回顧我的求學、研究與教學旅程。片長 1 分 25 秒，點選播放。'
-        : 'From Hunan to San Diego: a playful animated look at my education, research, and teaching journey. 1 min 25 sec — press play to watch.'}</p>
-      <video
-        controls
-        playsInline
-        preload="none"
-        width="1080"
-        height="1080"
-        poster={`${media}wenwu-xu-journey-poster-v4.webp`}
-        aria-label={title}
-      >
-        <source src={`${media}wenwu-xu-journey-v4.mp4`} type="video/mp4" />
-        <track kind="subtitles" src={`${media}journey-en.vtt`} srcLang="en" label="English milestones" />
-        <track kind="subtitles" src={`${media}journey-zh-TW.vtt`} srcLang="zh-TW" label="繁體中文里程碑" />
-        <a href={`${media}wenwu-xu-journey-v4.mp4`}>{chinese ? '下載影片（MP4）' : 'Download the video (MP4)'}</a>
-      </video>
+    <JourneyPage id="wenwu-xu-journey" title={title} intro={intro} profileHref={profileHref}>
+      <div className="journey-player">
+        <video
+          controls
+          playsInline
+          preload="none"
+          width="1080"
+          height="1080"
+          poster={`${media}wenwu-xu-journey-poster-v4.webp`}
+          aria-label={title}
+        >
+          <source src={video} type="video/mp4" />
+          <track kind="subtitles" src={`${media}journey-en.vtt`} srcLang="en" label="English milestones" />
+          <track kind="subtitles" src={`${media}journey-zh-TW.vtt`} srcLang="zh-TW" label="繁體中文里程碑" />
+          <a href={video}>{chinese ? '下載影片（MP4）' : 'Download the video (MP4)'}</a>
+        </video>
+        <p className="journey-media-info">{chinese ? '1 分 25 秒 · 英文及繁體中文字幕' : '1 min 25 sec · English and Traditional Chinese subtitles'}</p>
+      </div>
       <details className="life-journey-timeline">
         <summary>{chinese ? '閱讀文字版旅程' : 'Read the journey as a text timeline'}</summary>
         <ol>
@@ -51,6 +57,6 @@ export default function LifeJourney({ language }: { language: Language }) {
           ))}
         </ol>
       </details>
-    </section>
+    </JourneyPage>
   )
 }

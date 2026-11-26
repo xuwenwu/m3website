@@ -49,8 +49,8 @@ import isaiahClemonsImage from './assets/team/isaiah-clemons.webp'
 import diegoCeaImage from './assets/team/diego-cea.webp'
 import andersTorgersonImage from './assets/team/anders-torgerson.webp'
 import wenwuImage from './assets/team/wenwu-xu.jpg'
-import LifeJourney from './LifeJourney'
-import ConferenceJourney from './ConferenceJourney'
+import LifeJourney, { lifeJourneyRoute } from './LifeJourney'
+import ConferenceJourney, { conferenceJourneyRoute } from './ConferenceJourney'
 import ProfessionalService, { professionalServiceRoute } from './ProfessionalService'
 import shahrierImage from './assets/team/shahrier-hasan.jpg'
 import katherineImage from './assets/team/katherine-whitmore.jpeg'
@@ -1005,6 +1005,31 @@ type AppProps = {
   staticMode?: boolean
 }
 
+const profileLinks = [
+  {
+    path: lifeJourneyRoute,
+    id: 'wenwu-xu-journey',
+    en: ['My Journey to SDSU', 'From Hunan to San Diego · 1 min 25 sec'],
+    'zh-TW': ['我的 SDSU 之旅', '從湖南到聖地牙哥 · 1 分 25 秒'],
+  },
+  {
+    path: conferenceJourneyRoute,
+    id: 'wenwu-xu-conference-journey',
+    en: ['My Conference Journey', 'Research talks and symposium leadership · 2 min 36 sec'],
+    'zh-TW': ['我的學術會議之旅', '研究報告與專題研討會籌辦 · 2 分 36 秒'],
+  },
+  {
+    path: `${professionalServiceRoute}#editorial-peer-review`,
+    en: ['Editorial & Peer Review', 'Journal appointments, guest editing, and reviewing'],
+    'zh-TW': ['期刊編輯與同儕審查', '期刊編輯職務、客座編輯與審稿'],
+  },
+  {
+    path: `${professionalServiceRoute}#tms-service-leadership`,
+    en: ['TMS Service & Leadership', 'From my first talk in 2015 to committee service'],
+    'zh-TW': ['TMS 學會服務與領導', '從 2015 年首場演講到委員會服務'],
+  },
+]
+
 function App({ initialPath, staticMode = false }: AppProps) {
   const pathname = initialPath ?? (typeof window === 'undefined' ? '/' : window.location.pathname)
   const language = useMemo(
@@ -1019,6 +1044,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
     const localizedPrefix = targetLanguage === 'zh-TW' ? '/zh-TW' : ''
     return `${deploymentBase}${localizedPrefix}${route}` || '/'
   }
+  const profileHref = sitePath('/people/#wenwu-xu')
   const languagePath = (targetLanguage: Language) => {
     const withoutBase = pathname.startsWith(deploymentBase) ? pathname.slice(deploymentBase.length) : pathname
     const withoutLanguage = withoutBase.replace(/^\/zh-TW(?=\/|$)/i, '') || '/'
@@ -1257,6 +1283,12 @@ function App({ initialPath, staticMode = false }: AppProps) {
       </nav>
 
       <main id="main-content" tabIndex={-1}>
+        {pathname === sitePath(lifeJourneyRoute) && (
+          <LifeJourney language={language} profileHref={profileHref} />
+        )}
+        {pathname === sitePath(conferenceJourneyRoute) && (
+          <ConferenceJourney language={language} profileHref={profileHref} tmsHref={sitePath(`${professionalServiceRoute}#tms-service-leadership`)} />
+        )}
         {pathname === sitePath(professionalServiceRoute) && (
           <ProfessionalService language={language} appointmentUrl={sitePath('/news/2026-tms-program-committee-mpmd-council/')} />
         )}
@@ -1587,7 +1619,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
                   <h3 id={`${section.group}-title`}>{tx(section.group)}</h3>
                   <div className="person-grid">
                     {section.members.map((person) => (
-                      <article className="person-card" key={person.slug}>
+                      <article className="person-card" id={person.slug === 'wenwu-xu' ? person.slug : undefined} key={person.slug}>
                         {person.image ? (
                           <img
                             src={person.image}
@@ -1605,19 +1637,18 @@ function App({ initialPath, staticMode = false }: AppProps) {
                           {person.project && <p><strong>{tx('Project:')}</strong> {tx(person.project)}</p>}
                           {person.currentPosition && <p><strong>{tx('Current position:')}</strong> {tx(person.currentPosition)}</p>}
                           <p>{tx(person.body)}</p>
-                          {person.slug === 'wenwu-xu' && (
-                            <p className="person-service-link">
-                              <a className="service-text-link" href={sitePath(professionalServiceRoute)}>
-                                {language === 'zh-TW' ? '專業服務' : 'Professional Service'}
-                              </a>
-                              <span>{language === 'zh-TW' ? '期刊編輯、同儕審查與 TMS 學會服務' : 'Journal editing, peer review, and TMS leadership'}</span>
-                            </p>
-                          )}
                           <div className="inline-tags">
                             {person.tags.map((tag) => <span key={tag}>{tx(tag)}</span>)}
                           </div>
-                          {person.slug === 'wenwu-xu' && <LifeJourney language={language} />}
-                          {person.slug === 'wenwu-xu' && <ConferenceJourney language={language} compact={!/\/people\/?$/.test(pathname)} />}
+                          {person.slug === 'wenwu-xu' && (
+                            <ul className="profile-links" role="list" aria-label={language === 'zh-TW' ? 'Wenwu Xu 的經歷與服務' : 'Wenwu Xu’s journeys and service'}>
+                              {profileLinks.map(({ path, id, [language]: [title, description] }) => (
+                                <li key={path}>
+                                  <a id={id} href={sitePath(path)}><strong>{title}</strong><span>{description}</span></a>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
                       </article>
                     ))}
