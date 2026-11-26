@@ -39,7 +39,7 @@ import mesaSuraTepPresentationImage from './assets/news/mesa-sura-tep-presentati
 import mesaSuraTepSamplePrepImage from './assets/news/mesa-sura-tep-sample-prep.jpg'
 import molssiActCmsWorkshopImage from './assets/news/molssi-act-cms-workshop.jpg'
 import darpaMxoSparkTankImage from './assets/news/darpa-mxo-spark-tank-2026.webp'
-import tms2026ConferenceImage from './assets/news/tms2026-wenwu-xu.webp'
+import tms2026GroupImage from './assets/news/tms2026-m3-lab-group.webp'
 import skyImage from './assets/sky-soltero.jpg'
 import maraonBaniImage from './assets/team/maraon-bani.jpg'
 import adamMonroeImage from './assets/team/adam-monroe.jpg'
@@ -341,7 +341,7 @@ const imageRegistry: Record<string, string> = {
   'news/mesa-sura-tep-sample-prep': mesaSuraTepSamplePrepImage,
   'news/molssi-act-cms-workshop': molssiActCmsWorkshopImage,
   'news/darpa-mxo-spark-tank-2026': darpaMxoSparkTankImage,
-  'news/tms2026-wenwu-xu': tms2026ConferenceImage,
+  'news/tms2026-m3-lab-group': tms2026GroupImage,
   'sky-soltero': skyImage,
   'team/maraon-bani': maraonBaniImage,
   'team/adam-monroe': adamMonroeImage,
