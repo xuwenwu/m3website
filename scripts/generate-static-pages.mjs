@@ -116,7 +116,6 @@ function descriptionFrom($element, fallback) {
 function simplifyStaticControls($) {
   $('.filter-row, .search-filter-bar, .result-summary, .detail-toggle').remove()
   $('.site-nav').removeClass('is-open').addClass('static-nav')
-  $('.mobile-secondary-nav-link').remove()
   $('button').filter((_, element) => !$(element).is('.mobile-nav-toggle') && !$(element).closest('video').length).remove()
 }
 

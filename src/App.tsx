@@ -1195,7 +1195,14 @@ function App({ initialPath, staticMode = false }: AppProps) {
   const activeOpportunities = opportunities.filter((opportunity) => opportunityRank(opportunity) < 2)
   const recentVisitorDays = visitorStats?.daily.slice(-14) ?? []
   const maxDailyPageviews = Math.max(1, ...recentVisitorDays.map((day) => day.pageviews))
-  const visibleSecondaryNavItems = secondaryNavItems
+  const renderNavLink = (item: (typeof navItems)[number], className?: string) => {
+    const href = item.href.startsWith('#') ? item.href : sitePath(item.href)
+    return (
+      <a key={item.href} className={className} href={href} aria-current={pathname === href ? 'page' : undefined}>
+        {tx(item.label)}
+      </a>
+    )
+  }
 
   return (
     <div className="site-shell">
@@ -1256,27 +1263,12 @@ function App({ initialPath, staticMode = false }: AppProps) {
           <span>{tx('Menu')}</span>
         </button>
         <div className="site-nav-links" id="main-navigation-links">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href.startsWith('#') ? item.href : sitePath(item.href)}
-              aria-current={pathname === sitePath(item.href) ? 'page' : undefined}
-            >
-              {tx(item.label)}
-            </a>
-          ))}
+          {navItems.map((item) => renderNavLink(item))}
+          {secondaryNavItems.map((item) => renderNavLink(item, 'mobile-secondary-nav-link'))}
           <details className="nav-more">
             <summary className="nav-more-button">{tx('More')}</summary>
             <div id="secondary-navigation-links">
-              {visibleSecondaryNavItems.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href.startsWith('#') ? item.href : sitePath(item.href)}
-                  aria-current={pathname === sitePath(item.href) ? 'page' : undefined}
-                >
-                  {tx(item.label)}
-                </a>
-              ))}
+              {secondaryNavItems.map((item) => renderNavLink(item))}
             </div>
           </details>
         </div>

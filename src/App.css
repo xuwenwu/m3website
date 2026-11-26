@@ -2884,16 +2884,11 @@ code {
   }
 
   .nav-more {
-    display: block;
-    grid-column: 1 / -1;
+    display: none;
   }
 
-  .nav-more > div {
-    position: static;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    width: 100%;
-    min-width: 0;
+  .site-nav-links .mobile-secondary-nav-link {
+    display: flex;
   }
 
   .site-nav-links a {

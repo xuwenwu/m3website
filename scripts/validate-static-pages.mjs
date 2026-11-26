@@ -114,7 +114,13 @@ for (const file of files) {
   if ($('.mobile-nav-toggle[aria-controls="main-navigation-links"][aria-expanded="false"]').length !== 1) failures.push(`${label}: collapsible mobile menu is missing`)
   if ($('a.skip-link[href="#main-content"]').length !== 1 || $('main#main-content[tabindex="-1"]').length !== 1) failures.push(`${label}: keyboard skip link or target is missing`)
   if ($('details.nav-more > summary.nav-more-button').length !== 1) failures.push(`${label}: More navigation control is missing`)
-  if ($('#secondary-navigation-links a').length < 5) failures.push(`${label}: More navigation links are missing`)
+  const desktopSecondaryLinks = $('#secondary-navigation-links a')
+  const mobileSecondaryLinks = $('#main-navigation-links > a.mobile-secondary-nav-link')
+  if (desktopSecondaryLinks.length !== 6 || mobileSecondaryLinks.length !== desktopSecondaryLinks.length) failures.push(`${label}: secondary navigation links are missing`)
+  for (const [index, link] of desktopSecondaryLinks.toArray().entries()) {
+    const mobileLink = mobileSecondaryLinks.eq(index)
+    if (mobileLink.attr('href') !== $(link).attr('href') || mobileLink.text() !== $(link).text()) failures.push(`${label}: mobile navigation link differs from its desktop counterpart`)
+  }
   const statsHref = `${base}${label.startsWith('zh-TW/') ? '/zh-TW' : ''}/#visitor-stats`
   if ($(`#secondary-navigation-links a[href="${statsHref}"]`).length !== 1) failures.push(`${label}: Stats menu link must point to the localized homepage statistics`)
 
