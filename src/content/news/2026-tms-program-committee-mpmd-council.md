@@ -2,9 +2,9 @@
 date: 2026-11-24
 title: Dr. Wenwu Xu Appointed to TMS Program Committee and MPMD Council
 category: Appointment
-image: news/tms2026-m3-lab-group
-imageAlt: Wenwu Xu, identified by his conference name badge, stands at the far left in this TMS2026 group photograph.
-imageCaption: Wenwu Xu (far left) with conference participants at TMS2026 in San Diego, March 16, 2026.
+image: news/tms-conference-wenwu-xu-user-selected
+imageAlt: Wenwu Xu standing beside a TMS conference banner.
+imageCaption: Wenwu Xu at a TMS conference.
 link: https://www.tms.org/portal/DIVISIONS___COMMITTEES/Divisions___Committees/Administrative_Committees/Program_Committee/portal/Divisions___Committees/Divisions___Committees/Administrative_Committees/Program_Committee/home.aspx?chpAbrev=pro&hkey=b21d50fa-633b-4517-96a5-84eb470cc419
 linkLabel: About the TMS Program Committee
 secondaryLink: https://www.tms.org/portal/portal/Divisions___Committees/Divisions___Committees/Administrative_Committees/Materials_Processing_Manufacturing_Division_Council/home.aspx
