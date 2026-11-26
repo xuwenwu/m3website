@@ -113,10 +113,6 @@
   margin-top: 24px;
 }
 
-.service-tms-intro {
-  max-width: 74ch;
-}
-
 .service-tms-grid video {
   display: block;
   width: 100%;
@@ -131,30 +127,60 @@
   font-size: 0.9rem;
 }
 
-.service-download {
+.service-panel .service-download {
   max-width: 100%;
+  margin-top: 20px;
   padding-block: 8px;
+  border-color: var(--line-strong);
+  background: #fff;
+  color: var(--red);
+}
+
+.service-panel .service-download:hover {
+  border-color: var(--red);
 }
 
 .service-download svg {
   flex-shrink: 0;
 }
 
-.service-milestones ol {
-  margin: 12px 0 18px;
+.service-milestones ul {
+  margin: 10px 0 8px;
   padding: 0;
   list-style: none;
 }
 
 .service-milestones li {
   display: grid;
-  gap: 3px;
-  padding: 10px 0;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 11px 0;
   border-top: 1px solid var(--line);
+}
+
+.service-milestone-date {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .service-milestones li strong {
   color: var(--ink);
+}
+
+.service-milestones li p {
+  margin: 3px 0 0;
+  line-height: 1.52;
+}
+
+.service-record-notes {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.service-record-notes p {
+  margin-bottom: 0;
 }
 
 @media (max-width: 740px) {
@@ -163,8 +189,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .service-milestones {
-    margin-top: 10px;
+  .service-tms-grid {
+    row-gap: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .service-milestones li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
