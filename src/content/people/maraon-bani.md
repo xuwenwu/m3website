@@ -1,6 +1,6 @@
 ---
 name: Maraon Bani
-role: M.Eng. Student
+role: M.S. Student
 group: Current Graduate Students
 dates: 2026-present
 sortOrder: 140
