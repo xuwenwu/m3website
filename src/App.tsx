@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { startCollaboratorMap } from './collaborator-map'
 import {
+  ArrowLeft,
   Atom,
   BarChart3,
   BookOpen,
@@ -470,60 +471,154 @@ const joinTracks = [
   },
 ]
 
-const teachingItems = [
-  'ME240: Introduction to Engineering Materials',
-  'ME241: Materials Lab',
-  'ME304: Mechanics of Materials',
-  'ME542: Materials Structure',
-  'ME640: Nanomaterials',
-  'ME642: Materials Modeling',
+const aiJudgeRoute = '/teaching/ai-judge/'
+const crystalCraftRoute = '/teaching/crystalcraft/'
+const aiJudgeUrl = 'https://aijudge.sdsu.edu/'
+
+type TeachingCourse = {
+  code: string
+  number: string
+  title: string
+  level: string
+  summary: string
+  hasPage: boolean
+}
+
+const teachingCourses: TeachingCourse[] = [
+  {
+    code: 'me240',
+    number: 'ME 240',
+    title: 'Introduction to Engineering Materials',
+    level: 'Undergraduate',
+    summary: 'How atomic structure, microstructure, and processing set the properties of metals, ceramics, polymers, and composites.',
+    hasPage: false,
+  },
+  {
+    code: 'me241',
+    number: 'ME 241',
+    title: 'Materials Lab',
+    level: 'Undergraduate',
+    summary: 'Hands on testing and characterization of engineering materials, linking what students measure to the structure behind it.',
+    hasPage: false,
+  },
+  {
+    code: 'me304',
+    number: 'ME 304',
+    title: 'Mechanics of Materials',
+    level: 'Undergraduate',
+    summary: 'Stress, strain, and deformation in loaded structural members, the foundation for safe mechanical design.',
+    hasPage: false,
+  },
+  {
+    code: 'me542',
+    number: 'ME 542',
+    title: 'Materials Structure',
+    level: 'Undergraduate and graduate',
+    summary: 'Crystallography and diffraction: how atoms arrange in crystals, and how X-rays, electrons, and neutrons reveal that arrangement.',
+    hasPage: true,
+  },
+  {
+    code: 'me640',
+    number: 'ME 640',
+    title: 'Nanomaterials',
+    level: 'Graduate',
+    summary: 'Synthesis, structure, and the size dependent properties of materials at the nanoscale.',
+    hasPage: false,
+  },
+  {
+    code: 'me642',
+    number: 'ME 642',
+    title: 'Materials Modeling',
+    level: 'Graduate',
+    summary: 'Computational modeling of materials from atoms up, including molecular dynamics with LAMMPS and AI assisted simulation workflows.',
+    hasPage: true,
+  },
 ]
+
+const teachingCourseRoute = (code: string) => `/teaching/${code}/`
 
 const teachingResources = [
   {
     course: 'ME542: Materials Structure',
+    courseCode: 'me542',
     label: 'Chapter 3 interactive demonstration',
     title: 'Seven crystal systems and lattice symmetry',
     body: 'Explore seven crystal systems with rotatable 3D lattice models. Animate inversion and rotational symmetry, compare lattice parameters, and use a ghost image to follow each operation.',
     meta: ['Crystal systems', '3D symmetry operations', 'No sign-in required'],
     href: 'https://mmm.sdsu.edu/teaching/me542/crystal-systems/',
+    added: '2026-09',
     linkLabel: 'Open interactive demonstration',
   },
   {
     course: 'ME542: Materials Structure',
+    courseCode: 'me542',
     label: 'Diffraction primer video',
     title: 'What is light? A 2,500 year speed run',
     body: 'A three minute cartoon history of light, from Empedocles and Newton to Young, Maxwell, Einstein and the Braggs. It sets up the diffraction chapters with one question: how can a wave reveal the spacing of atoms you cannot see?',
     meta: ['Animated video', '3 min, captioned', 'No sign-in required'],
     href: 'https://mmm.sdsu.edu/teaching/me542/what-is-light/',
+    added: '2026-10',
     linkLabel: 'Watch the video',
   },
   {
     course: 'ME542: Materials Structure',
+    courseCode: 'me542',
     label: 'Chapter 6 interactive demonstration',
     title: 'BCC crystal rotation and X-ray diffraction',
     body: 'Rotate a BCC crystal and follow the corresponding reciprocal-lattice points, Ewald-sphere intersections, and detector spots. Play, pause, select another reflection, or accumulate diffraction spots in your browser.',
     meta: ['Reciprocal lattice', 'Ewald sphere', 'No sign-in required'],
     href: 'https://mmm.sdsu.edu/teaching/me542/bcc-xrd/',
+    added: '2026-09',
     linkLabel: 'Open interactive demonstration',
   },
   {
     course: 'ME542: Materials Structure',
+    courseCode: 'me542',
     label: 'Chapter 12 interactive',
     title: 'Neutron Diffraction Explorer',
     body: 'Five interactive modules on neutron diffraction: fire a time of flight pulse and read d from arrival times, slow a 2 MeV neutron down in H, D, Be or C, switch KCl, NaCl and MnO between X-rays and neutrons, add scattered waves as arrows to see coherent and incoherent scattering, and cool MnO through its Néel temperature.',
     meta: ['Interactive', '5 modules', 'No sign-in required'],
     href: 'https://mmm.sdsu.edu/teaching/me542/neutron-diffraction-explorer/',
+    added: '2026-11',
     linkLabel: 'Open the explorer',
   },
   {
     course: 'ME642: Materials Modeling',
+    courseCode: 'me642',
     label: 'MolSSI ACT-CMS Module',
     title: 'Introduction to AI-Molecular Dynamics',
     body: 'A seven-lesson module developed through the MolSSI ACT-CMS program, introducing molecular dynamics, atomistic model construction, LAMMPS, Atomsk, OVITO visualization, and responsible AI/LLM-assisted MD workflows for materials modeling students.',
     meta: ['Multi-part module', '8-12 hours', 'Beginner programming'],
     href: 'https://act-cms.molssi.org/portal/lessons/Introduction-to-AI-Molecular-Dynamics/',
+    added: '2026-06',
   },
+]
+
+const newestTeachingResources = [...teachingResources]
+  .sort((a, b) => b.added.localeCompare(a.added))
+  .slice(0, 3)
+
+const aiJudgeSteps = [
+  'Faculty define a real scientific error drawn from their field.',
+  'The AI writes code that contains that error, and the platform checks that the mistake is really there.',
+  'The student diagnoses the code: what is wrong, why it matters, and how to fix it.',
+  "AI-JUDGE adapts its hints and support to each student's progress.",
+  "The research team measures whether students' judgment improves.",
+]
+
+const aiJudgeTeam = [
+  ['Wenwu Xu', 'San Diego State University, principal investigator', 'Molecular dynamics content, ME 642 deployment, and platform integration'],
+  ['Luwen (Vivian) Huangfu', 'San Diego State University, co-principal investigator', 'AI and machine learning modules, adaptive learning, and learning analytics'],
+  ['Ashley Ringer McDonald', 'Cal Poly San Luis Obispo, co-principal investigator', 'Quantum chemistry content and chemistry course deployment'],
+  ['Six undergraduate researchers', 'Paid research assistants at both campuses', 'Building the error library, testing the platform, and analyzing learning data'],
+]
+
+const aiJudgeGoals = [
+  'A library of 26 validated scientific error types in molecular dynamics and quantum chemistry',
+  'AI-JUDGE version 1.0 with adaptive feedback',
+  'A validated before and after test of computational judgment',
+  'A Spring 2027 classroom study in SDSU and Cal Poly courses',
+  'A follow on proposal to the NSF Improving Undergraduate STEM Education program',
 ]
 
 const experimentalResources = [
@@ -1293,6 +1388,160 @@ function App({ initialPath, staticMode = false }: AppProps) {
         {pathname === sitePath(professionalServiceRoute) && (
           <ProfessionalService language={language} appointmentUrl={sitePath('/news/2026-tms-program-committee-mpmd-council/')} />
         )}
+        {teachingCourses.filter((course) => course.hasPage && pathname === sitePath(teachingCourseRoute(course.code))).map((course) => (
+          <section className="section teaching-detail" id={`teaching-course-${course.code}`} key={course.code}>
+            <a className="teaching-back" href={sitePath('/teaching/')}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              {tx('All teaching')}
+            </a>
+            <p className="eyebrow">{tx('Course')} · {tx(course.level)}</p>
+            <h2>{course.number}: {tx(course.title)}</h2>
+            <p className="teaching-detail-lead">{tx(course.summary)}</p>
+            <h3>{tx('Learning modules')}</h3>
+            <div className="module-grid">
+              {teachingResources.filter((resource) => resource.courseCode === course.code).map((resource) => (
+                <article className="teaching-resource-card" key={resource.title}>
+                  <span>{tx(resource.course)} · {tx(resource.label)}</span>
+                  <h3>{tx(resource.title)}</h3>
+                  <p>{tx(resource.body)}</p>
+                  <div className="inline-tags teaching-resource-tags">
+                    {resource.meta.map((item) => <span key={item}>{tx(item)}</span>)}
+                  </div>
+                  <a href={resource.href} target="_blank" rel="noreferrer">
+                    {tx(resource.linkLabel ?? 'Open ACT-CMS Module')}
+                    <ExternalLink size={15} aria-hidden="true" />
+                  </a>
+                </article>
+              ))}
+            </div>
+            <p className="teaching-block-note">{tx('The syllabus and more course materials will be posted here.')}</p>
+          </section>
+        ))}
+        {pathname === sitePath(aiJudgeRoute) && (
+          <section className="section teaching-detail" id="teaching-ai-judge">
+            <a className="teaching-back" href={sitePath('/teaching/')}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              {tx('All teaching')}
+            </a>
+            <p className="eyebrow">{tx('Teaching innovation')}</p>
+            <h2>{tx('AI-JUDGE: teaching students to judge scientific code written by AI')}</h2>
+            <p className="teaching-detail-lead">
+              {tx('AI-JUDGE is a web platform that trains computational judgment: the ability to recognize, explain, and fix scientific code that runs but is wrong. It is supported by an $80,000 California State University GUIDE award (August 2026 to August 2027) led by Dr. Wenwu Xu at San Diego State University with Dr. Luwen (Vivian) Huangfu at SDSU and Dr. Ashley Ringer McDonald at Cal Poly San Luis Obispo.')}
+            </p>
+            <div className="teaching-cta">
+              <div>
+                <h3>{tx('Try AI-JUDGE')}</h3>
+                <p>{tx('We invite instructors, students, and researchers to try the platform and tell us what works. Create a free account at aijudge.sdsu.edu, work through a few exercises, and send us your feedback.')}</p>
+              </div>
+              <div className="innovation-actions">
+                <a className="button primary" href={aiJudgeUrl} target="_blank" rel="noreferrer">
+                  {tx('Open aijudge.sdsu.edu')}
+                  <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <a className="button secondary" href={`mailto:${site.email}?subject=${encodeURIComponent('AI-JUDGE feedback')}`}>
+                  <Mail size={15} aria-hidden="true" />
+                  {tx('Send feedback')}
+                </a>
+              </div>
+            </div>
+            <h3>{tx('Why it matters')}</h3>
+            <p>{tx('Code that crashes is easy to catch. The real risk is code that runs and quietly breaks a physical law, uses the wrong boundary conditions, or applies a numerical setting outside its valid range. As students rely more on generative AI, they need practice spotting these errors instead of trusting code because it executes.')}</p>
+            <h3>{tx('How it works')}</h3>
+            <ol className="teaching-steps">
+              {aiJudgeSteps.map((step) => <li key={step}>{tx(step)}</li>)}
+            </ol>
+            <h3>{tx('Project team')}</h3>
+            <div className="teaching-team-grid">
+              {aiJudgeTeam.map(([name, role, focus]) => (
+                <article key={name}>
+                  <strong>{tx(name)}</strong>
+                  <span>{tx(role)}</span>
+                  <p>{tx(focus)}</p>
+                </article>
+              ))}
+            </div>
+            <h3>{tx('Goals for August 2026 to August 2027')}</h3>
+            <ul className="teaching-goals">
+              {aiJudgeGoals.map((goal) => <li key={goal}>{tx(goal)}</li>)}
+            </ul>
+            <p>
+              <a className="text-link" href={sitePath('/news/2026-csu-guide-ai-judge-award/')}>
+                {tx('Read the award announcement')}
+                <ChevronRight size={16} aria-hidden="true" />
+              </a>
+            </p>
+          </section>
+        )}
+        {pathname === sitePath(crystalCraftRoute) && (
+          <section className="section teaching-detail teaching-detail-wide" id="teaching-crystalcraft">
+            <a className="teaching-back" href={sitePath('/teaching/')}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              {tx('All teaching')}
+            </a>
+          <article className="teaching-innovation">
+            <div className="innovation-copy">
+              <BookOpen size={28} aria-hidden="true" />
+              <p className="eyebrow">{tx('Teaching Innovation')}</p>
+              <h2>{tx('CrystalCraft: VR/AR materials learning.')}</h2>
+              <p>
+                {tx('CrystalCraft is an open-source virtual reality application for building atomic models and learning crystal structures at the molecular level. The project turns materials visualization into a calm, creative learning environment developed through an interdisciplinary SDSU student-faculty collaboration.')}
+              </p>
+              <ul>
+                {crystalCraftFeatures.map((feature) => <li key={feature}>{tx(feature)}</li>)}
+              </ul>
+              <div className="crystalcraft-links">
+                {crystalCraftLinks.map((link) => (
+                  <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                    <img src={link.image} alt="" loading="lazy" decoding="async" />
+                    {tx(link.label)}
+                    <ExternalLink size={15} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="crystalcraft-video">
+              <video controls preload="metadata" poster={crystalCraftDemoImage}>
+                <source src={`${import.meta.env.BASE_URL}crystalcraft/vrvid.mp4`} type="video/mp4" />
+                {tx('Your browser does not support HTML5 video.')}
+              </video>
+              <p>{tx('Early footage from the user perspective in the CrystalCraft VR environment.')}</p>
+            </div>
+            <div className="crystalcraft-gallery" aria-label={tx('CrystalCraft image gallery')}>
+              {crystalCraftGallery.map((item) => (
+                <figure key={item.title}>
+                  <img src={item.image} alt={tx(item.title)} loading="lazy" decoding="async" />
+                  <figcaption>{tx(item.title)}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="crystalcraft-team">
+              <img
+                src={crystalCraftTeamImage}
+                alt="CrystalCraft student and faculty project team"
+                loading="lazy"
+                decoding="async"
+              />
+              <div>
+                <h3>{tx('Interdisciplinary SDSU project team')}</h3>
+                <p>
+                  {tx('CrystalCraft was created through collaboration across software engineering, game design, mechanical engineering, materials science, 3D modeling, and faculty advising.')}
+                </p>
+                <div className="crystalcraft-team-grid">
+                  {crystalCraftTeam.map((member) => (
+                    <article key={member.name}>
+                      <img src={member.image} alt={member.name} loading="lazy" decoding="async" />
+                      <div>
+                        <strong>{member.name}</strong>
+                        <span>{tx(member.role)}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </article>
+          </section>
+        )}
         <section className="hero-section" id="home">
           <img src={heroImage} alt="" className="hero-bg" decoding="async" fetchPriority="high" />
           <div className="hero-copy">
@@ -1893,16 +2142,49 @@ function App({ initialPath, staticMode = false }: AppProps) {
           </section>
         </section>
 
-        <section className="section teaching-section" id="teaching">
-          <div className="teaching-panel">
+        <section className="section teaching-section teaching-hub" id="teaching">
+          <header className="teaching-hub-header">
             <GraduationCap size={28} aria-hidden="true" />
             <p className="eyebrow">{tx('Teaching')}</p>
-            <h2>{tx('Materials courses and student training.')}</h2>
-            <ul>
-              {teachingItems.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-            <div className="teaching-resource-list" aria-label={tx('Featured teaching resources')}>
-              {teachingResources.map((resource) => (
+            <h2>{tx('Courses, learning modules, and teaching innovation.')}</h2>
+            <p>{tx('Materials courses from introductory to graduate level, free interactive learning modules that anyone can use, and new ways of teaching with virtual reality and AI.')}</p>
+            <nav className="teaching-jump-links" aria-label={tx('Teaching sections')}>
+              <a href="#teaching-courses">{tx('Courses')}</a>
+              <a href="#teaching-modules">{tx('Learning modules')}</a>
+              <a href="#teaching-innovation">{tx('Teaching innovation')}</a>
+            </nav>
+          </header>
+
+          <div className="teaching-block" id="teaching-courses">
+            <h3>{tx('Courses')}</h3>
+            <div className="course-grid">
+              {teachingCourses.map((course) => {
+                const moduleCount = teachingResources.filter((resource) => resource.courseCode === course.code).length
+                return (
+                  <article className={`course-card${course.hasPage ? '' : ' is-coming'}`} key={course.code}>
+                    <span className="course-number">{course.number}</span>
+                    <h4>{tx(course.title)}</h4>
+                    <span className="course-level">{tx(course.level)}</span>
+                    <p>{tx(course.summary)}</p>
+                    {course.hasPage ? (
+                      <a className="course-link" href={sitePath(teachingCourseRoute(course.code))}>
+                        {moduleCount === 1 ? tx('1 learning module') : `${moduleCount} ${tx('learning modules')}`}
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <span className="course-status">{tx('Course materials coming soon')}</span>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="teaching-block" id="teaching-modules">
+            <h3>{tx('Newest learning modules')}</h3>
+            <p className="teaching-block-note">{tx('Free to use, no sign in required. Each course page lists all of its modules.')}</p>
+            <div className="module-grid">
+              {newestTeachingResources.map((resource) => (
                 <article className="teaching-resource-card" key={resource.title}>
                   <span>{tx(resource.course)} · {tx(resource.label)}</span>
                   <h3>{tx(resource.title)}</h3>
@@ -1918,68 +2200,58 @@ function App({ initialPath, staticMode = false }: AppProps) {
               ))}
             </div>
           </div>
-          <article className="teaching-innovation">
-            <div className="innovation-copy">
-              <BookOpen size={28} aria-hidden="true" />
-              <p className="eyebrow">{tx('Teaching Innovation')}</p>
-              <h2>{tx('CrystalCraft: VR/AR materials learning.')}</h2>
-              <p>
-                {tx('CrystalCraft is an open-source virtual reality application for building atomic models and learning crystal structures at the molecular level. The project turns materials visualization into a calm, creative learning environment developed through an interdisciplinary SDSU student-faculty collaboration.')}
-              </p>
-              <ul>
-                {crystalCraftFeatures.map((feature) => <li key={feature}>{tx(feature)}</li>)}
-              </ul>
-              <div className="crystalcraft-links">
-                {crystalCraftLinks.map((link) => (
-                  <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-                    <img src={link.image} alt="" loading="lazy" decoding="async" />
-                    {tx(link.label)}
-                    <ExternalLink size={15} aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            </div>
-            <div className="crystalcraft-video">
-              <video controls preload="metadata" poster={crystalCraftDemoImage}>
-                <source src={`${import.meta.env.BASE_URL}crystalcraft/vrvid.mp4`} type="video/mp4" />
-                {tx('Your browser does not support HTML5 video.')}
-              </video>
-              <p>{tx('Early footage from the user perspective in the CrystalCraft VR environment.')}</p>
-            </div>
-            <div className="crystalcraft-gallery" aria-label={tx('CrystalCraft image gallery')}>
-              {crystalCraftGallery.map((item) => (
-                <figure key={item.title}>
-                  <img src={item.image} alt={tx(item.title)} loading="lazy" decoding="async" />
-                  <figcaption>{tx(item.title)}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <div className="crystalcraft-team">
-              <img
-                src={crystalCraftTeamImage}
-                alt="CrystalCraft student and faculty project team"
-                loading="lazy"
-                decoding="async"
-              />
-              <div>
-                <h3>{tx('Interdisciplinary SDSU project team')}</h3>
-                <p>
-                  {tx('CrystalCraft was created through collaboration across software engineering, game design, mechanical engineering, materials science, 3D modeling, and faculty advising.')}
-                </p>
-                <div className="crystalcraft-team-grid">
-                  {crystalCraftTeam.map((member) => (
-                    <article key={member.name}>
-                      <img src={member.image} alt={member.name} loading="lazy" decoding="async" />
-                      <div>
-                        <strong>{member.name}</strong>
-                        <span>{tx(member.role)}</span>
-                      </div>
-                    </article>
-                  ))}
+
+          <div className="teaching-block" id="teaching-innovation">
+            <h3>{tx('Teaching innovation')}</h3>
+            <div className="innovation-grid">
+              <article className="innovation-card">
+                <img src={aiMlImage} alt="" loading="lazy" decoding="async" />
+                <div className="innovation-card-body">
+                  <span>{tx('CSU GUIDE award · SDSU and Cal Poly')}</span>
+                  <h4>{tx('AI-JUDGE: teaching students to judge scientific code written by AI')}</h4>
+                  <p>{tx('Generative AI can write simulation code that runs perfectly and is still scientifically wrong. AI-JUDGE turns those mistakes into practice: it deliberately gives students flawed code, asks them to find and explain the error, and adjusts its support as each student improves.')}</p>
+                  <div className="inline-tags">
+                    <span>{tx('$80,000 CSU GUIDE award')}</span>
+                    <span>{tx('Two CSU campuses')}</span>
+                    <span>{tx('Open for testing')}</span>
+                  </div>
+                  <div className="innovation-actions">
+                    <a className="button primary" href={aiJudgeUrl} target="_blank" rel="noreferrer">
+                      {tx('Try AI-JUDGE')}
+                      <ExternalLink size={15} aria-hidden="true" />
+                    </a>
+                    <a className="button secondary" href={sitePath(aiJudgeRoute)}>
+                      {tx('About the project')}
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </a>
+                  </div>
                 </div>
-              </div>
+              </article>
+              <article className="innovation-card">
+                <img src={crystalCraftDemoImage} alt={tx('Early demo environment')} loading="lazy" decoding="async" />
+                <div className="innovation-card-body">
+                  <span>{tx('Virtual reality · SDSU student and faculty team')}</span>
+                  <h4>{tx('CrystalCraft: building crystals in virtual reality')}</h4>
+                  <p>{tx('An open source virtual reality app where students build atomic models by hand and explore crystal structures such as FCC and HCP from the inside.')}</p>
+                  <div className="inline-tags">
+                    <span>{tx('VR/AR')}</span>
+                    <span>{tx('Open source')}</span>
+                    <span>{tx('Built with students')}</span>
+                  </div>
+                  <div className="innovation-actions">
+                    <a className="button primary" href={sitePath(crystalCraftRoute)}>
+                      {tx('About the project')}
+                      <ChevronRight size={16} aria-hidden="true" />
+                    </a>
+                    <a className="button secondary" href={crystalCraftLinks[0].href} target="_blank" rel="noreferrer">
+                      {tx('Project site')}
+                      <ExternalLink size={15} aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </article>
             </div>
-          </article>
+          </div>
         </section>
 
         {collaborators.length > 0 && (

@@ -3096,3 +3096,368 @@ code {
     grid-template-columns: 1fr;
   }
 }
+
+/* Teaching hub redesign: course cards, newest modules, innovation cards, detail pages */
+.teaching-section.teaching-hub {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 34px;
+}
+
+.teaching-hub-header {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+}
+
+.teaching-hub-header svg {
+  color: var(--teal);
+}
+
+.teaching-hub-header h2,
+.teaching-detail > h2,
+.teaching-detail > h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 38px;
+  line-height: 1.12;
+}
+
+.teaching-hub-header p:not(.eyebrow) {
+  margin: 0;
+  color: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.teaching-jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.teaching-jump-links a {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.teaching-jump-links a:hover,
+.teaching-jump-links a:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.teaching-block {
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 90px;
+}
+
+.teaching-block > :is(h3,[data-heading-level="3"]),
+.teaching-detail > :is(h3,h2[data-heading-level="3"]) {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--red);
+  color: var(--ink);
+  font-size: 24px;
+  width: fit-content;
+}
+
+.teaching-block-note {
+  margin: -4px 0 0;
+  color: var(--body);
+  font-size: 14px;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--red);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.course-card.is-coming {
+  border-top-color: var(--line);
+  background: var(--surface);
+}
+
+.course-number {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.course-card :is(h4,h3,[data-heading-level="4"]) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.course-level {
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.course-card p {
+  flex: 1;
+  margin: 0;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.course-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.course-link:hover,
+.course-link:focus-visible {
+  background: var(--red);
+}
+
+.course-status {
+  color: var(--body);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.innovation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.innovation-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.innovation-card > img {
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.innovation-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.innovation-card-body > span {
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.innovation-card-body :is(h4,h3,[data-heading-level="4"]) {
+  margin: 0;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.22;
+}
+
+.innovation-card-body p {
+  flex: 1;
+  margin: 0;
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.innovation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.button.secondary {
+  border-color: var(--ink);
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.button.secondary:hover,
+.button.secondary:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.teaching-detail {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  background: #ffffff;
+}
+
+.teaching-detail > p,
+.teaching-detail > ol,
+.teaching-detail > ul {
+  max-width: 900px;
+}
+
+.teaching-detail > p:not(.eyebrow) {
+  margin: 0;
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.teaching-detail > .teaching-detail-lead {
+  font-size: 18px;
+}
+
+.teaching-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--red);
+  font-weight: 900;
+}
+
+.teaching-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid rgba(200, 16, 46, 0.22);
+  border-radius: 8px;
+  background: #fff7f8;
+}
+
+.teaching-cta > div:first-child {
+  flex: 1 1 380px;
+}
+
+.teaching-cta :is(h3,h2[data-heading-level="3"]) {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.teaching-cta p {
+  margin: 0;
+  color: var(--body);
+  line-height: 1.6;
+}
+
+.teaching-steps,
+.teaching-goals {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.teaching-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.teaching-team-grid article {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.teaching-team-grid strong {
+  color: var(--ink);
+}
+
+.teaching-team-grid span {
+  color: var(--teal-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.teaching-team-grid p {
+  margin: 0;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--red);
+  font-weight: 900;
+}
+
+@media (max-width: 900px) {
+  .innovation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .course-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .teaching-hub-header h2,
+  .teaching-detail > h2,
+  .teaching-detail > h1 {
+    font-size: 29px;
+  }
+}
