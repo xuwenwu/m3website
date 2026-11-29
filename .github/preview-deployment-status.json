@@ -1,7 +1,7 @@
 {
-  "source_commit": "be010e20be76b4b9bb111afeba98f458753739ed",
-  "workflow_run_id": "39062911128",
-  "status": "success",
-  "updated_at": "2026-10-17T19:33:17Z",
+  "source_commit": "8ab26fe2f64ccfa2276be729fbd4ea635888036d",
+  "workflow_run_id": "46208351636",
+  "status": "failure",
+  "updated_at": "2026-11-29T00:52:45Z",
   "preview_url": "https://mmm.sdsu.edu/new/"
 }
