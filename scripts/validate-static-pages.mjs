@@ -28,7 +28,8 @@ const allFiles = await findHtml('dist')
 const demoPath = 'teaching/me542/bcc-xrd/index.html'
 const symmetryPath = 'teaching/me542/crystal-systems/index.html'
 const videoPath = 'teaching/me542/what-is-light/index.html'
-const standalonePaths = [demoPath, symmetryPath, videoPath]
+const explorerPath = 'teaching/me542/neutron-diffraction-explorer/index.html'
+const standalonePaths = [demoPath, symmetryPath, videoPath, explorerPath]
 const files = allFiles.filter((file) => !standalonePaths.includes(relative('dist', file).replace(/\\/g, '/')))
 const failures = []
 const demoHtml = await readFile(join('dist', demoPath), 'utf8')
@@ -39,6 +40,8 @@ if (!demo('title').text() || !demoContent.includes('bcc-animation') || !demoCont
 }
 const symmetryHtml = await readFile(join('dist', symmetryPath), 'utf8')
 if (!symmetryHtml.includes('Seven Crystal Systems') || !symmetryHtml.includes('Play symmetry') || !(await stat('dist/teaching/me542/crystal-systems/three.min.js')).size) failures.push('Crystal-systems demonstration or its local 3D library is missing')
+const explorerHtml = await readFile(join('dist', explorerPath), 'utf8')
+if (!explorerHtml.includes('Neutron Diffraction Explorer') || !explorerHtml.includes('id="tofC"')) failures.push(`${explorerPath}: neutron diffraction explorer content is missing`)
 const knownPaths = new Set(allFiles.map((file) => {
   const dir = relative('dist', file).replace(/\\/g, '/').replace(/index\.html$/, '')
   return routeFor(dir)

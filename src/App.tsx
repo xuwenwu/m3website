@@ -508,6 +508,15 @@ const teachingResources = [
     linkLabel: 'Open interactive demonstration',
   },
   {
+    course: 'ME542: Materials Structure',
+    label: 'Chapter 12 interactive',
+    title: 'Neutron Diffraction Explorer',
+    body: 'Five interactive modules on neutron diffraction: fire a time of flight pulse and read d from arrival times, slow a 2 MeV neutron down in H, D, Be or C, switch KCl, NaCl and MnO between X-rays and neutrons, add scattered waves as arrows to see coherent and incoherent scattering, and cool MnO through its Néel temperature.',
+    meta: ['Interactive', '5 modules', 'No sign-in required'],
+    href: 'https://mmm.sdsu.edu/teaching/me542/neutron-diffraction-explorer/',
+    linkLabel: 'Open the explorer',
+  },
+  {
     course: 'ME642: Materials Modeling',
     label: 'MolSSI ACT-CMS Module',
     title: 'Introduction to AI-Molecular Dynamics',
