@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neutron Diffraction Explorer</title>
+<meta name="description" content="Interactive neutron diffraction explorer for ME 542 Materials Structures at San Diego State University: time of flight, moderation, structure factors, coherent and incoherent scattering, and magnetic order in MnO.">
+<link rel="canonical" href="https://mmm.sdsu.edu/teaching/me542/neutron-diffraction-explorer/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teaching lab instrument, exact and calm.
+   IDEA: a beamline control panel: one live picture per technique, knobs beside it.
+   PICTURE: each tab's canvas is the mechanism working (pulse, collisions, peaks, arrows, spins).
+   COLOUR and TYPE: cobalt title strip, white panels, ink text, deck red for magnetic/tension, Space Grotesk + Inter.
+   LAYOUT: strip, tab row, then picture (left, wide) with controls column; stacks below 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0b10,#e8ebf5);--mute:light-dark(#5b6170,#9aa3b8);
+--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcef,#2a3352);--co:#1240e0;--red:light-dark(#c00000,#ff6b6b);--navy:light-dark(#1f4e79,#8fb8e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--co);color:#fff;padding:18px max(4vw,16px) 14px}
+header h1{font:600 clamp(26px,3.4vw,38px)/1.05 'Space Grotesk',sans-serif;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;opacity:.88;font-size:15px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--zone)}
+nav a{flex:none;padding:10px 14px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--co);color:#fff}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+section{display:none;padding:clamp(16px,2.6vw,32px) max(4vw,16px) 40px}
+section.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font:600 clamp(22px,2.4vw,30px)/1.1 'Space Grotesk',sans-serif;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 14px;max-width:70ch}
+.fig{position:relative;height:clamp(340px,52vh,520px);background:var(--zone);border-radius:10px;border:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{height:clamp(220px,30vh,300px);margin-top:14px}
+.ctl{display:flex;flex-direction:column;gap:14px;background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ctl label{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--co);white-space:nowrap}
+:root[data-theme=dark] .ctl output{color:#8fa8ff}
+input[type=range]{width:100%;accent-color:var(--co);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on,button.go{background:var(--co);color:#fff;border-color:var(--co)}
+.note{font-size:13.5px;color:var(--mute);margin:0}
+.big{font:600 22px/1.2 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+footer{padding:20px max(4vw,16px) 30px;color:var(--mute);font-size:13.5px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><p style="margin:0 0 6px;font-size:14px"><a href="https://mmm.sdsu.edu/teaching/" style="color:#fff">M3 Lab teaching resources</a></p><h1>Neutron Diffraction Explorer</h1><p>ME 542 Materials Structures, Chapter 12: five mechanisms you can drive yourself.</p></header>
+<nav id="tabs">
+<a href="#tof">Time of flight</a><a href="#moderation">Moderation</a><a href="#structure">Structure factor</a><a href="#coherent">Coherent vs incoherent</a><a href="#mno">MnO magnetic order</a>
+</nav>
+
+<section id="tof"><div class="grid"><div>
+<h2>Time of flight: arrival time gives d</h2>
+<p class="lead">A pulsed source sends all wavelengths at once. At a fixed detector angle only neutrons that satisfy Bragg's law for some d reach the bank, and their arrival time t = 252.8 µs × L (m) × λ (Å) is proportional to d.</p>
+<div class="fig"><canvas id="tofC"></canvas></div>
+<div class="scroll" style="margin-top:12px"><table id="tofT"></table></div>
+</div><div class="ctl">
+<label for="tofL">Flight path L <output id="tofLo"></output></label><input id="tofL" type="range" min="8" max="40" step="1" value="20">
+<label>Detector bank 2θ</label><div class="seg" id="tofA"><button data-v="30">30°</button><button data-v="90" class="on">90°</button><button data-v="150">150°</button></div>
+<label>Sample</label><div class="seg" id="tofM"><button data-v="fe" class="on">α-Fe (bcc)</button><button data-v="al">Al (fcc)</button><button data-v="cu">Cu (fcc)</button></div>
+<button class="go" id="tofP">Fire a pulse</button>
+<p class="big" id="tofK"></p>
+<p class="note">One 60 Hz frame lasts 16.7 ms. Peaks later than that overlap with the next pulse (frame overlap), which is why long instruments use slower repetition or choppers. Backscattering (150°) gives the best resolution.</p>
+</div></div></section>
+
+<section id="moderation"><div class="grid"><div>
+<h2>Moderation: from 2 MeV to 25 meV</h2>
+<p class="lead">Each elastic collision with a nucleus of mass A leaves the neutron with between α = ((A−1)/(A+1))² and 100% of its energy. Light nuclei slow neutrons in fewer collisions.</p>
+<div class="fig"><canvas id="modC"></canvas></div>
+<div class="fig short"><canvas id="mbC"></canvas></div>
+</div><div class="ctl">
+<label>Moderator nucleus</label><div class="seg" id="modN"><button data-v="1" class="on">H (A = 1)</button><button data-v="2">D (A = 2)</button><button data-v="9">Be (A = 9)</button><button data-v="12">C (A = 12)</button></div>
+<div class="seg"><button class="go" id="mod1">One neutron</button><button id="modMany">1000 neutrons</button><button id="modClr">Clear</button></div>
+<p class="big" id="modK"></p>
+<p class="note" id="modT"></p>
+<label for="mbT">Moderator temperature <output id="mbTo"></output></label><input id="mbT" type="range" min="20" max="2500" step="10" value="300">
+<p class="note">Lower plot: Maxwell–Boltzmann flux versus wavelength for the chosen moderator temperature, Φ(λ) ∝ λ⁻⁵ exp(−h²/2mλ²kT). Liquid hydrogen (~20 K) gives cold neutrons, D₂O (~300 K) thermal, hot graphite (~2000 K) hot.</p>
+</div></div></section>
+
+<section id="structure"><div class="grid"><div>
+<h2>Structure factor: X-rays vs neutrons on rock salt</h2>
+<p class="lead">For a rock salt AB crystal, F = 4(f<sub>A</sub> + f<sub>B</sub>) when h, k, l are all even and 4(f<sub>A</sub> − f<sub>B</sub>) when all are odd. Swap the probe and watch the odd peaks.</p>
+<div class="fig"><canvas id="sfC"></canvas></div>
+</div><div class="ctl">
+<label>Crystal</label><div class="seg" id="sfX"><button data-v="kcl" class="on">KCl</button><button data-v="nacl">NaCl</button><button data-v="mno">MnO (above T_N)</button></div>
+<label>Probe</label><div class="seg" id="sfP"><button data-v="n" class="on">Neutrons (b)</button><button data-v="x">X-rays (electrons)</button></div>
+<label for="sfR"><span>Ratio f<sub>B</sub> / f<sub>A</sub></span> <output id="sfRo"></output></label><input id="sfR" type="range" min="-1" max="1.2" step="0.01" value="0.38">
+<p class="big" id="sfK"></p>
+<p class="note">X-ray values use electron counts of the ions (K⁺ 18, Cl⁻ 18, Na⁺ 10, Mn²⁺ 23, O²⁻ 10) and ignore the fall-off of f with angle. Neutron b from the NIST table: Cl 9.58, K 3.67, Na 3.63, Mn −3.73, O 5.80 fm. The slider lets you set any ratio.</p>
+</div></div></section>
+
+<section id="coherent"><div class="grid"><div>
+<h2>Coherent vs incoherent: add the waves as arrows</h2>
+<p class="lead">Each nucleus sends a wave of amplitude b. The detector sees their sum. Equal b gives a sharp peak only at the Bragg condition; a spread of b (isotopes, nuclear spins) adds a flat background N(⟨b²⟩ − ⟨b⟩²) in every direction.</p>
+<div class="fig"><canvas id="chC"></canvas></div>
+</div><div class="ctl">
+<label for="chPhi">Phase step between neighbours <output id="chPhio"></output></label><input id="chPhi" type="range" min="-180" max="180" step="1" value="12">
+<label for="chN">Number of nuclei N <output id="chNo"></output></label><input id="chN" type="range" min="4" max="40" step="1" value="16">
+<label for="chFrac">Fraction of the second kind <output id="chFraco"></output></label><input id="chFrac" type="range" min="0" max="1" step="0.05" value="0.4">
+<label for="chB2">b of the second kind (first = 1) <output id="chB2o"></output></label><input id="chB2" type="range" min="-1.5" max="1.5" step="0.05" value="-0.45">
+<div class="seg"><button class="go" id="chSweep">Sweep the angle</button><button id="chNew">New arrangement</button></div>
+<p class="big" id="chK"></p>
+<p class="note">Try b₂ = 1 (one isotope): the background disappears. Try a fraction of 0.5 with b₂ = −1: ⟨b⟩ = 0, so the peak disappears and only background is left, which is the idea behind a vanadium can or a Ti–Zr "null matrix" alloy.</p>
+</div></div></section>
+
+<section id="mno"><div class="grid"><div>
+<h2>MnO: magnetic order seen by neutrons</h2>
+<p class="lead">Below T<sub>N</sub> ≈ 118 K the Mn²⁺ moments align within each (111) sheet and alternate from sheet to sheet. The magnetic cell is twice the chemical cell, so new peaks appear at half-integer indices (Shull and Smart, 1949). Drag the cell to turn it.</p>
+<div class="fig"><canvas id="mnC"></canvas></div>
+<div class="fig short"><canvas id="mnP"></canvas></div>
+</div><div class="ctl">
+<label for="mnT">Temperature <output id="mnTo"></output></label><input id="mnT" type="range" min="20" max="300" step="1" value="80">
+<div class="seg"><button id="mnSheets" class="on">Show (111) sheets</button><button id="mnSpin">Animate spins</button></div>
+<p class="big" id="mnK"></p>
+<p class="note">Peak positions are calculated for λ = 1.50 Å and a = 4.445 Å. Intensities are schematic: magnetic peaks scale with the square of the ordered moment, here a mean-field curve m = (1 − T/T<sub>N</sub>)<sup>1/2</sup>. Note the weak nuclear 200 and 220 peaks: b(Mn) and b(O) have opposite signs.</p>
+</div></div></section>
+
+<footer>Built for ME 542 Materials Structures by Wenwu Xu, M3 Lab, San Diego State University (<a href="https://mmm.sdsu.edu/teaching/" style="color:inherit">mmm.sdsu.edu/teaching</a>). Scattering lengths: NIST NCNR table (Sears 1992). MnO: C. G. Shull and J. S. Smart, Phys. Rev. 76, 1256 (1949). Schematic intensities are marked where used.</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const dark = () => matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+const C = () => ({ink: dark() ? '#e8ebf5' : '#0b0b10', mute: dark() ? '#9aa3b8' : '#5b6170', line: dark() ? '#2a3352' : '#c9d1ea', co: dark() ? '#8fa8ff' : '#1240e0', red: dark() ? '#ff6b6b' : '#c00000', navy: dark() ? '#8fb8e8' : '#1f4e79', green: dark() ? '#5fd38d' : '#00824a', orange: '#e07800', bg: dark() ? '#141a2e' : '#eef2ff'});
+function setup(cv) {
+  const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+  return [g, r.width, r.height];
+}
+function txt(g, s, x, y, col, size = 13, align = 'left', weight = 400) { g.fillStyle = col; g.font = `${weight} ${size}px Inter, sans-serif`; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function seg(id, cb) { const el = $(id); el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...el.children].forEach(c => c.classList.toggle('on', c === b)); cb(b.dataset.v); }); }
+const sel = id => $(id).querySelector('.on').dataset.v;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- tabs ---------- */
+const tabs = ['tof', 'moderation', 'structure', 'coherent', 'mno'];
+function route() {
+  const h = location.hash.slice(1); const cur = tabs.includes(h) ? h : 'tof';
+  tabs.forEach(t => $(t).classList.toggle('on', t === cur));
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + cur ? 'page' : 'false'));
+  try { localStorage.setItem('ndx-tab', cur); } catch (e) {}
+  drawAll();
+}
+addEventListener('hashchange', route);
+
+/* ---------- time of flight ---------- */
+const MAT = {fe: {a: 2.8665, lat: 'bcc', name: 'α-Fe'}, al: {a: 4.0495, lat: 'fcc', name: 'Al'}, cu: {a: 3.615, lat: 'fcc', name: 'Cu'}};
+let tofT0 = null, tofNow = 1e9;
+function reflections(m) {
+  const out = [];
+  for (let h = 0; h <= 6; h++) for (let k = 0; k <= h; k++) for (let l = 0; l <= k; l++) {
+    if (!h && !k && !l) continue;
+    const ok = m.lat === 'bcc' ? (h + k + l) % 2 === 0 : (h % 2 === k % 2 && k % 2 === l % 2);
+    if (!ok) continue;
+    const s = new Set(); for (const p of [[h,k,l],[h,l,k],[k,h,l],[k,l,h],[l,h,k],[l,k,h]]) for (const sx of [1,-1]) for (const sy of [1,-1]) for (const sz of [1,-1]) s.add([p[0]*sx,p[1]*sy,p[2]*sz].join());
+    out.push({hkl: `${h}${k}${l}`, d: m.a / Math.hypot(h, k, l), mult: s.size});
+  }
+  return out.sort((a, b) => b.d - a.d);
+}
+function drawTof() {
+  const cv = $('tofC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C();
+  const L = +$('tofL').value, tth = +sel('tofA'), m = MAT[sel('tofM')];
+  $('tofLo').textContent = L + ' m';
+  const sinT = Math.sin(tth * Math.PI / 360), TM = 25;
+  const refl = reflections(m).map(r => ({...r, lam: 2 * r.d * sinT, t: 252.8 * L * 2 * r.d * sinT / 1000})).filter(r => r.lam > 0.4 && r.lam < 6);
+  const t = tofT0 === null ? 1e9 : tofNow;
+  // flight path
+  const x0 = 50, x1 = W - 40, yb = 70, frac = (L - 1.5) / L;
+  const xs = x0 + (x1 - x0) * frac;
+  g.strokeStyle = c.line; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, yb); g.lineTo(xs, yb); g.stroke();
+  g.fillStyle = c.navy; g.fillRect(x0 - 26, yb - 16, 22, 32); txt(g, 'source', x0 - 15, yb + 28, c.mute, 12, 'center');
+  g.fillStyle = c.ink; g.beginPath(); g.arc(xs, yb, 7, 0, 7); g.fill(); txt(g, 'sample', xs, yb + 22, c.mute, 12, 'center');
+  const ang = tth * Math.PI / 180, dl = 36;
+  const xd = xs + dl * Math.cos(Math.PI - ang) * -1, yd = yb - dl * Math.sin(ang);
+  g.strokeStyle = c.red; g.lineWidth = 6; g.beginPath(); g.moveTo(xd - 10 * Math.sin(ang), yd - 10 * Math.cos(ang)); g.lineTo(xd + 10 * Math.sin(ang), yd + 10 * Math.cos(ang)); g.stroke();
+  txt(g, `bank at 2θ = ${tth}°`, xd + 130 > W ? xd - 16 : xd + 16, yd - 2, c.red, 12, xd + 130 > W ? 'right' : 'left', 600);
+  txt(g, `L = ${L} m`, (x0 + xs) / 2, yb - 22, c.mute, 12, 'center');
+  if (t < TM) {
+    for (let i = 0; i < 90; i++) { const lam = 0.5 + 5.5 * ((i * 0.618) % 1); const s = 3.956 / lam * t; if (s < L - 1.5) { const x = x0 + (x1 - x0) * s / L; g.fillStyle = c.mute; g.fillRect(x, yb - 4 + (i % 9), 2.5, 2.5); } }
+    txt(g, `t = ${t.toFixed(1)} ms`, 16, 20, c.ink, 16, 'left', 600);
+  }
+  // histogram
+  const hx0 = 46, hx1 = W - 16, hy0 = 140, hy1 = H - 40;
+  const tmax = Math.max(17.5, Math.min(TM, Math.max(...refl.map(r => r.t)) * 1.08));
+  const X = tt => hx0 + (hx1 - hx0) * tt / tmax;
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(hx0, hy1); g.lineTo(hx1, hy1); g.moveTo(hx0, hy0); g.lineTo(hx0, hy1); g.stroke();
+  for (let k = 0; k <= tmax; k += tmax > 30 ? 5 : 2) { g.beginPath(); g.moveTo(X(k), hy1); g.lineTo(X(k), hy1 + 4); g.stroke(); txt(g, k, X(k), hy1 + 13, c.ink, 11, 'center'); }
+  txt(g, 'time of flight t (ms)', (hx0 + hx1) / 2, hy1 + 28, c.ink, 12, 'center', 600);
+  g.fillStyle = dark() ? 'rgba(255,107,107,.12)' : 'rgba(192,0,0,.07)'; if (tmax > 16.7) g.fillRect(X(16.7), hy0, hx1 - X(16.7), hy1 - hy0);
+  if (tmax > 16.7) txt(g, 'next pulse (60 Hz)', X(16.7) + 4, hy0 + 8, c.red, 11);
+  const Imax = Math.max(...refl.map(r => r.mult * r.lam ** 4));
+  g.strokeStyle = c.co; g.lineWidth = 1.6; g.beginPath();
+  for (let i = 0; i <= 700; i++) {
+    const tt = tmax * i / 700; let v = 0;
+    if (tt <= t) for (const r of refl) { const s = 0.004 * r.t + 0.03; v += r.mult * r.lam ** 4 / Imax * Math.exp(-0.5 * ((tt - r.t) / s) ** 2); }
+    const y = hy1 - (hy1 - hy0 - 20) * Math.min(1, v);
+    i ? g.lineTo(X(tt), y) : g.moveTo(X(tt), y);
+  }
+  g.stroke();
+  let lastX = -99;
+  for (const r of refl) if (r.t <= t && r.t < tmax) { const x = X(r.t); if (x - lastX > 26) { txt(g, r.hkl, x, hy0 + 10 + (r.mult * r.lam ** 4 / Imax > 0.85 ? 0 : 0), c.navy, 11, 'center', 600); lastX = x; } }
+  txt(g, 'intensity (schematic: multiplicity × λ⁴)', hx0 + 6, hy0 - 10, c.mute, 11);
+  $('tofK').textContent = refl.length ? `${refl[0].hkl} arrives at ${refl[0].t.toFixed(1)} ms` : '';
+  $('tofT').innerHTML = '<tr><th>hkl</th><th>d (Å)</th><th>λ (Å)</th><th>t (ms)</th></tr>' + refl.slice(0, 8).map(r => `<tr><td>${r.hkl}</td><td>${r.d.toFixed(4)}</td><td>${r.lam.toFixed(3)}</td><td>${r.t.toFixed(2)}${r.t > 16.7 ? ' *' : ''}</td></tr>`).join('');
+}
+function tofLoop(ts) {
+  if (tofT0 === null) return;
+  tofNow = (ts - tofT0) / 1000 * 3.2;
+  drawTof();
+  if (tofNow < 25) requestAnimationFrame(tofLoop); else { tofT0 = null; drawTof(); }
+}
+$('tofP').addEventListener('click', () => { if (reduce) { tofT0 = null; drawTof(); return; } tofT0 = performance.now(); requestAnimationFrame(tofLoop); });
+$('tofL').addEventListener('input', drawTof); seg('tofA', drawTof); seg('tofM', drawTof);
+
+/* ---------- moderation ---------- */
+const E0 = 2e6, ETH = 0.025;
+let modRuns = [], modHist = {}, modAnim = null;
+function collide(A) { let E = E0, es = [E]; while (E > ETH) { const mu = Math.random() * 2 - 1; E *= (A * A + 1 + 2 * A * mu) / (A + 1) ** 2; es.push(E); } return es; }
+function xi(A) { if (A === 1) return 1; const a = ((A - 1) / (A + 1)) ** 2; return 1 + a * Math.log(a) / (1 - a); }
+function drawMod() {
+  const cv = $('modC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C(); const A = +sel('modN');
+  const x0 = 64, x1 = W - 20, y0 = 20, y1 = H - 44;
+  const nmax = A >= 9 ? 160 : 40;
+  const X = n => x0 + (x1 - x0) * n / nmax, Y = E => y0 + (y1 - y0) * (Math.log10(E0) - Math.log10(Math.max(E, 1e-3))) / (Math.log10(E0) + 3);
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  for (const [E, l] of [[2e6, '2 MeV'], [1e3, '1 keV'], [1, '1 eV'], [0.025, '25 meV']]) { g.strokeStyle = c.line; g.beginPath(); g.moveTo(x0, Y(E)); g.lineTo(x1, Y(E)); g.stroke(); txt(g, l, x0 - 6, Y(E), c.ink, 11, 'right'); }
+  for (let n = 0; n <= nmax; n += nmax > 50 ? 20 : 5) txt(g, n, X(n), y1 + 12, c.ink, 11, 'center');
+  txt(g, 'collision number', (x0 + x1) / 2, y1 + 30, c.ink, 12, 'center', 600);
+  modRuns.slice(-30).forEach((es, i, arr) => { g.strokeStyle = i === arr.length - 1 ? c.red : (dark() ? 'rgba(143,168,255,.35)' : 'rgba(18,64,224,.25)'); g.lineWidth = i === arr.length - 1 ? 2 : 1; g.beginPath(); const lim = i === arr.length - 1 && modAnim ? modAnim.k : es.length; es.slice(0, lim).forEach((E, n) => n ? g.lineTo(X(Math.min(n, nmax)), Y(E)) : g.moveTo(X(0), Y(E))); g.stroke(); });
+  const th = Math.log(E0 / ETH) / xi(A);
+  g.strokeStyle = c.green; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(Math.min(th, nmax)), y0); g.lineTo(X(Math.min(th, nmax)), y1); g.stroke(); g.setLineDash([]);
+  txt(g, `theory: ${th.toFixed(0)} collisions`, Math.min(X(th) + 6, x1 - 120), y0 + 10, c.green, 12, 'left', 600);
+  const ns = Object.entries(modHist[A] || {});
+  if (ns.length) {
+    const tot = ns.reduce((s, [, v]) => s + v, 0), mean = ns.reduce((s, [k, v]) => s + k * v, 0) / tot;
+    $('modK').textContent = `${tot} neutrons: mean ${mean.toFixed(1)} collisions`;
+  } else $('modK').textContent = 'Press "One neutron"';
+  const a = ((A - 1) / (A + 1)) ** 2;
+  $('modT').textContent = `A = ${A}: ξ = ${xi(A).toFixed(3)}, so about ln(2 MeV / 25 meV) / ξ = ${th.toFixed(0)} collisions. Each collision keeps at least ${(a * 100).toFixed(0)}% of the energy.`;
+}
+function addRun(A, es) { modRuns.push(es); const n = es.length - 1; (modHist[A] = modHist[A] || {})[n] = (modHist[A][n] || 0) + 1; }
+$('mod1').addEventListener('click', () => { const A = +sel('modN'); const es = collide(A); addRun(A, es); if (reduce) { drawMod(); return; } modAnim = {k: 1}; const step = () => { if (!modAnim) return; modAnim.k++; drawMod(); if (modAnim.k <= es.length) setTimeout(() => requestAnimationFrame(step), A >= 9 ? 25 : 90); else { modAnim = null; drawMod(); } }; step(); });
+$('modMany').addEventListener('click', () => { const A = +sel('modN'); modAnim = null; for (let i = 0; i < 1000; i++) addRun(A, collide(A)); drawMod(); });
+$('modClr').addEventListener('click', () => { modRuns = []; modHist = {}; modAnim = null; drawMod(); });
+seg('modN', () => { modRuns = []; modAnim = null; drawMod(); });
+function drawMB() {
+  const cv = $('mbC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C(); const T = +$('mbT').value;
+  $('mbTo').textContent = T + ' K';
+  const x0 = 46, x1 = W - 16, y0 = 16, y1 = H - 34, lmax = 10;
+  const X = l => x0 + (x1 - x0) * l / lmax;
+  const a = 81.81 / (0.08617 * T);   // h^2/(2 m k T) in A^2
+  const f = l => l ** -5 * Math.exp(-a / (l * l));
+  const lp = Math.sqrt(2 * a / 5); const fm = f(lp);
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  for (let l = 0; l <= lmax; l += 1) txt(g, l, X(l), y1 + 11, c.ink, 11, 'center');
+  txt(g, 'wavelength λ (Å)', (x0 + x1) / 2, y1 + 26, c.ink, 12, 'center', 600);
+  txt(g, 'flux', x0 + 6, y0 + 4, c.mute, 11);
+  g.strokeStyle = T < 80 ? c.co : T > 1200 ? c.red : c.orange; g.lineWidth = 2; g.beginPath();
+  for (let i = 1; i <= 500; i++) { const l = lmax * i / 500; const y = y1 - (y1 - y0 - 10) * f(l) / fm; i > 1 ? g.lineTo(X(l), y) : g.moveTo(X(l), y); }
+  g.stroke();
+  txt(g, `flux peak at λ = ${lp.toFixed(2)} Å`, Math.min(X(lp) + 8, x1 - 190), y0 + 12, c.ink, 12, 'left', 600);
+  const lkt = 9.045 / Math.sqrt(0.08617 * T);
+  if (lkt < lmax) { g.strokeStyle = c.green; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(X(lkt), y0 + 22); g.lineTo(X(lkt), y1); g.stroke(); g.setLineDash([]);
+    txt(g, `E = kT = ${(0.08617 * T).toFixed(1)} meV ↔ λ = ${lkt.toFixed(2)} Å`, Math.min(X(lkt) + 6, x1 - 230), y0 + 30, c.green, 12, 'left', 600); }
+}
+$('mbT').addEventListener('input', drawMB);
+
+/* ---------- structure factor ---------- */
+const XT = {kcl: {a: 6.293, A: 'Cl', B: 'K', xn: [9.58, 3.67], xx: [18, 18]}, nacl: {a: 5.640, A: 'Cl', B: 'Na', xn: [9.58, 3.63], xx: [18, 10]}, mno: {a: 4.445, A: 'O', B: 'Mn', xn: [5.80, -3.73], xx: [10, 23]}};
+function presetRatio() { const x = XT[sel('sfX')], v = sel('sfP') === 'n' ? x.xn : x.xx; $('sfR').value = (v[1] / v[0]).toFixed(2); drawSF(); }
+function drawSF() {
+  const cv = $('sfC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C(); const x = XT[sel('sfX')], r = +$('sfR').value, lam = 1.5406;
+  $('sfRo').textContent = r.toFixed(2);
+  const pk = [];
+  for (let h = 0; h <= 6; h++) for (let k = 0; k <= h; k++) for (let l = 0; l <= k; l++) {
+    if (!h && !k && !l) continue; const ev = h % 2 === 0 && k % 2 === 0 && l % 2 === 0, od = h % 2 && k % 2 && l % 2; if (!ev && !od) continue;
+    const d = x.a / Math.hypot(h, k, l); if (lam / (2 * d) >= 1) continue; const th = Math.asin(lam / (2 * d)); const tt = 2 * th * 180 / Math.PI; if (tt > 120) continue;
+    const s = new Set(); for (const p of [[h,k,l],[h,l,k],[k,h,l],[k,l,h],[l,h,k],[l,k,h]]) for (const a of [1,-1]) for (const b of [1,-1]) for (const cc of [1,-1]) s.add([p[0]*a,p[1]*b,p[2]*cc].join());
+    const F = 4 * (od ? 1 - r : 1 + r); const lp = (1 + Math.cos(2 * th) ** 2) / (Math.sin(th) ** 2 * Math.cos(th));
+    pk.push({hkl: `${h}${k}${l}`, tt, I: s.size * lp * F * F, od});
+  }
+  const ref = pk.map(p => p.I * (p.od ? 1 : ((1 + Math.max(r, 1)) / (1 + r)) ** 2)).reduce((m, v) => Math.max(m, v), 1);
+  const Imax = Math.max(...pk.filter(p => !p.od).map(p => p.I / (1 + r) ** 2 * 4)) ;
+  const x0 = 40, x1 = W - 16, y0 = 40, y1 = H - 46; const X = t => x0 + (x1 - x0) * (t - 15) / 105;
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  for (let t = 20; t <= 120; t += 10) txt(g, t, X(t), y1 + 12, c.ink, 11, 'center');
+  txt(g, '2θ (degrees, λ = 1.54 Å for both probes)', (x0 + x1) / 2, y1 + 28, c.ink, 12, 'center', 600);
+  const norm = Math.max(...pk.map(p => p.I)) || 1;
+  for (const p of pk) { const h = (y1 - y0 - 18) * p.I / norm; g.fillStyle = p.od ? c.red : c.navy; g.fillRect(X(p.tt) - 2.5, y1 - h, 5, h); if (h > 6 || p.od) txt(g, p.hkl, X(p.tt), y1 - h - 10, p.od ? c.red : c.navy, 11, 'center', 600); }
+  txt(g, 'red: all odd hkl, F = 4(f_A − f_B)', x0, 16, c.red, 12, 'left', 600);
+  txt(g, 'blue: all even hkl, F = 4(f_A + f_B)', Math.min(x0 + 250, W - 230), 16, c.navy, 12, 'left', 600);
+  const odd = pk.filter(p => p.od), ev = pk.filter(p => !p.od);
+  const ro = (1 - r) ** 2 / (1 + r) ** 2;
+  $('sfK').textContent = Math.abs(1 + r) < 1e-6 ? 'Even peaks vanish' : `|F_odd|² / |F_even|² = ${ro.toFixed(3)}`;
+}
+seg('sfX', presetRatio); seg('sfP', presetRatio); $('sfR').addEventListener('input', drawSF);
+
+/* ---------- coherent vs incoherent ---------- */
+let chArr = [], chSweep = null;
+function chMake() { const N = +$('chN').value, p = +$('chFrac').value; chArr = Array.from({length: N}, () => Math.random() < p ? 1 : 0); }
+function drawCh() {
+  const cv = $('chC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C();
+  const N = +$('chN').value, p = +$('chFrac').value, b2 = +$('chB2').value, phi = +$('chPhi').value * Math.PI / 180;
+  if (chArr.length !== N) chMake();
+  $('chPhio').textContent = $('chPhi').value + '°'; $('chNo').textContent = N; $('chFraco').textContent = p.toFixed(2); $('chB2o').textContent = b2.toFixed(2);
+  const bs = chArr.map(k => k ? b2 : 1);
+  const mean = (1 - p) + p * b2, m2 = (1 - p) + p * b2 * b2, varb = m2 - mean * mean;
+  const narrow = W < 560;
+  // phasor chain
+  const pw = narrow ? W : W * 0.45, cx = narrow ? W * 0.25 : pw * 0.3, cy = narrow ? H * 0.28 : H * 0.55;
+  const sc = Math.min(0.62 * pw, narrow ? 0.45 * H : 0.8 * H) / N;
+  let x = cx, y = cy; g.lineWidth = 1.6;
+  bs.forEach((b, j) => { const nx = x + sc * b * Math.cos(j * phi), ny = y - sc * b * Math.sin(j * phi); g.strokeStyle = b === 1 ? c.co : c.orange; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; });
+  g.strokeStyle = c.red; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+  g.fillStyle = c.ink; g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fill();
+  txt(g, 'arrows: one per nucleus; red: their sum', 12, 16, c.mute, 12);
+  // intensity plot
+  const x0 = narrow ? 40 : pw + 30, x1 = W - 16, y0 = narrow ? H * 0.56 : 40, y1 = H - 40;
+  const lat = q => { let re = 0, im = 0; for (let j = 0; j < N; j++) { re += Math.cos(j * q); im += Math.sin(j * q); } return re * re + im * im; };
+  const one = q => { let re = 0, im = 0; bs.forEach((b, j) => { re += b * Math.cos(j * q); im += b * Math.sin(j * q); }); return re * re + im * im; };
+  const avg = q => lat(q) * mean * mean + N * varb;
+  let ymax = 1; for (let i = 0; i <= 400; i++) { const q = -Math.PI + 2 * Math.PI * i / 400; ymax = Math.max(ymax, avg(q), one(q)); }
+  const X = q => x0 + (x1 - x0) * (q + Math.PI) / (2 * Math.PI), Y = v => y1 - (y1 - y0) * v / ymax;
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  txt(g, '−180°', x0, y1 + 12, c.ink, 11, 'left'); txt(g, '0° (Bragg)', X(0), y1 + 12, c.ink, 11, 'center'); txt(g, '+180°', x1, y1 + 12, c.ink, 11, 'right');
+  g.strokeStyle = c.mute; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 600; i++) { const q = -Math.PI + 2 * Math.PI * i / 600; i ? g.lineTo(X(q), Y(one(q))) : g.moveTo(X(q), Y(one(q))); } g.stroke();
+  g.strokeStyle = c.navy; g.lineWidth = 2; g.beginPath(); for (let i = 0; i <= 600; i++) { const q = -Math.PI + 2 * Math.PI * i / 600; i ? g.lineTo(X(q), Y(avg(q))) : g.moveTo(X(q), Y(avg(q))); } g.stroke();
+  g.strokeStyle = c.red; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0, Y(N * varb)); g.lineTo(x1, Y(N * varb)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = c.red; g.beginPath(); g.arc(X(phi), Y(one(phi)), 4, 0, 7); g.fill();
+  txt(g, 'grey: this arrangement   blue: average   red dashes: incoherent level', x0, y0 - 14, c.mute, 11);
+  $('chK').textContent = `coherent ∝ (mean b)² = ${(mean * mean).toFixed(2)};  incoherent ∝ spread of b = ${varb.toFixed(2)}`;
+}
+['chPhi', 'chN', 'chFrac', 'chB2'].forEach(id => $(id).addEventListener('input', () => { if (id === 'chN' || id === 'chFrac') chMake(); drawCh(); }));
+$('chNew').addEventListener('click', () => { chMake(); drawCh(); });
+$('chSweep').addEventListener('click', () => { if (reduce) return; let v = -180; clearInterval(chSweep); chSweep = setInterval(() => { v += 3; $('chPhi').value = v; drawCh(); if (v >= 180) clearInterval(chSweep); }, 30); });
+
+/* ---------- MnO ---------- */
+const TN = 118; let mnAz = 0.7, mnEl = 0.35, mnDrag = null, mnSpin = false, mnTick = 0;
+const sites = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let k = 0; k < 5; k++) if ((i + j + k) % 2 === 0) sites.push({p: [i / 2, j / 2, k / 2], s: ((i + j + k) / 2) % 2 === 0 ? 1 : -1, r: [Math.random() - .5, Math.random() - .5, Math.random() - .5]});
+const U = [1 / Math.SQRT2, -1 / Math.SQRT2, 0];
+function proj(v, W, H, sc) { const x = v[0] - 1, y = v[1] - 1, z = v[2] - 1; const ca = Math.cos(mnAz), sa = Math.sin(mnAz), ce = Math.cos(mnEl), se = Math.sin(mnEl);
+  const X1 = ca * x - sa * y, Y1 = sa * x + ca * y; const Y2 = ce * Y1 - se * z, Z2 = se * Y1 + ce * z; return [W / 2 + sc * X1, H / 2 - sc * Z2, Y2]; }
+const mOrd = T => T < TN ? Math.sqrt(1 - T / TN) : 0;
+function drawMn() {
+  const cv = $('mnC'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C(); const T = +$('mnT').value, m = mOrd(T);
+  $('mnTo').textContent = T + ' K';
+  $('mnK').textContent = T < TN ? `antiferromagnetic, m = ${m.toFixed(2)}` : 'paramagnetic: spins random';
+  const sc = Math.min(W, H) * 0.3;
+  const corners = []; for (const a of [0, 2]) for (const b of [0, 2]) for (const d of [0, 2]) corners.push([a, b, d]);
+  g.lineWidth = 1.2; g.strokeStyle = m > 0 ? c.red : c.line;
+  for (const p of corners) for (const q of corners) { const dd = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + Math.abs(p[2] - q[2]); if (dd === 2 && p.join() < q.join()) { const a = proj(p, W, H, sc), b = proj(q, W, H, sc); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }
+  if ($('mnSheets').classList.contains('on') && m > 0) {
+    const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => { const q = proj(p, W, H, sc); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); };
+    poly([[2, 0, 0], [0, 2, 0], [0, 0, 2]], 'rgba(192,0,0,.18)');
+    poly([[2, 1, 0], [1, 2, 0], [0, 2, 1], [0, 1, 2], [1, 0, 2], [2, 0, 1]], 'rgba(31,78,121,.22)');
+  }
+  const items = sites.map(st => { const w = 0.6 * Math.sin(mnTick * 0.05 + st.p[0] * 3 + st.p[1] * 5); let v = U.map((u, i) => m * st.s * u + (1 - m) * (st.r[i] + (mnSpin ? 0.3 * w : 0))); const n = Math.hypot(...v) || 1; v = v.map(a => a / n); return {st, v, q: proj(st.p, W, H, sc)}; }).sort((a, b) => b.q[2] - a.q[2]);
+  for (const it of items) {
+    const [X, Y] = it.q; g.fillStyle = dark() ? '#b38ad9' : '#8e5cc0'; g.beginPath(); g.arc(X, Y, 5.5, 0, 7); g.fill();
+    const tip = proj(it.st.p.map((a, i) => a + 0.36 * it.v[i]), W, H, sc), tail = proj(it.st.p.map((a, i) => a - 0.1 * it.v[i]), W, H, sc);
+    g.strokeStyle = m > 0.3 ? (it.st.s > 0 ? c.red : c.navy) : c.mute; g.lineWidth = 2; g.beginPath(); g.moveTo(tail[0], tail[1]); g.lineTo(tip[0], tip[1]); g.stroke();
+    const an = Math.atan2(tip[1] - tail[1], tip[0] - tail[0]); g.beginPath(); g.moveTo(tip[0], tip[1]); g.lineTo(tip[0] - 6 * Math.cos(an - .45), tip[1] - 6 * Math.sin(an - .45)); g.lineTo(tip[0] - 6 * Math.cos(an + .45), tip[1] - 6 * Math.sin(an + .45)); g.closePath(); g.fillStyle = g.strokeStyle; g.fill();
+  }
+  txt(g, 'Mn²⁺ moments in a 2a × 2a × 2a block (O not shown)', 12, 16, c.mute, 12);
+  drawMnP();
+}
+function drawMnP() {
+  const cv = $('mnP'); if (!cv.offsetParent) return;
+  const [g, W, H] = setup(cv), c = C(); const m = mOrd(+$('mnT').value), a = 4.445, lam = 1.5;
+  const tt = (h, k, l) => 2 * Math.asin(lam * Math.hypot(h, k, l) / (2 * a)) * 180 / Math.PI;
+  const nuc = [['111', tt(1, 1, 1), 1], ['200', tt(2, 0, 0), .07], ['220', tt(2, 2, 0), .05], ['311', tt(3, 1, 1), .7], ['222', tt(2, 2, 2), .05]];
+  const mag = [['½½½', tt(.5, .5, .5), .95], ['(3/2)½½', tt(1.5, .5, .5), .55], ['(3/2)(3/2)½', tt(1.5, 1.5, .5), .32], ['', tt(1.5, 1.5, 1.5), .22]];
+  const x0 = 40, x1 = W - 16, y0 = 24, y1 = H - 34, X = t => x0 + (x1 - x0) * (t - 10) / 70;
+  g.strokeStyle = c.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  for (let t = 10; t <= 80; t += 10) txt(g, t, X(t), y1 + 11, c.ink, 11, 'center');
+  txt(g, '2θ (degrees), λ = 1.50 Å', (x0 + x1) / 2, y1 + 25, c.ink, 12, 'center', 600);
+  g.strokeStyle = c.navy; g.lineWidth = 1.6; g.beginPath();
+  for (let i = 0; i <= 900; i++) { const t = 10 + 70 * i / 900; let v = 0; for (const [, p, I] of nuc) v += I * Math.exp(-0.5 * ((t - p) / .35) ** 2); for (const [, p, I] of mag) v += I * m * m * Math.exp(-0.5 * ((t - p) / .35) ** 2); const y = y1 - (y1 - y0) * v; i ? g.lineTo(X(t), y) : g.moveTo(X(t), y); }
+  g.stroke();
+  for (const [l, p, I] of [nuc[0], nuc[3]]) txt(g, l, X(p), y1 - (y1 - y0) * I - 9, c.navy, 11, 'center', 600);
+  if (m > 0.3) for (const [l, p, I] of mag.slice(0, 3)) txt(g, l, X(p), y1 - (y1 - y0) * I * m * m - 9, c.red, 11, 'center', 600);
+}
+$('mnT').addEventListener('input', drawMn);
+$('mnSheets').addEventListener('click', e => { e.currentTarget.classList.toggle('on'); drawMn(); });
+$('mnSpin').addEventListener('click', e => { mnSpin = !mnSpin; e.currentTarget.classList.toggle('on', mnSpin); if (mnSpin && !reduce) requestAnimationFrame(spinLoop); });
+function spinLoop() { if (!mnSpin) return; mnTick++; drawMn(); requestAnimationFrame(spinLoop); }
+const mc = $('mnC');
+mc.addEventListener('pointerdown', e => { mnDrag = [e.clientX, e.clientY, mnAz, mnEl]; mc.setPointerCapture(e.pointerId); });
+mc.addEventListener('pointermove', e => { if (!mnDrag) return; mnAz = mnDrag[2] + (e.clientX - mnDrag[0]) * 0.01; mnEl = Math.max(-1.2, Math.min(1.2, mnDrag[3] + (e.clientY - mnDrag[1]) * 0.01)); drawMn(); });
+mc.addEventListener('pointerup', () => { mnDrag = null; });
+mc.style.touchAction = 'none'; mc.style.cursor = 'grab';
+
+/* ---------- boot ---------- */
+function drawAll() { drawTof(); drawMod(); drawMB(); drawSF(); drawCh(); drawMn(); }
+const ro = new ResizeObserver(() => drawAll());
+document.querySelectorAll('.fig').forEach(f => ro.observe(f));
+new MutationObserver(drawAll).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+if (!location.hash) { let t = null; try { t = localStorage.getItem('ndx-tab'); } catch (e) {} if (t && tabs.includes(t)) history.replaceState(null, '', '#' + t); }
+chMake(); addRun(1, collide(1)); route();
+}
+</script>
+</body>
+</html>

@@ -145,6 +145,13 @@ const zhText: Record<string, string> = {
   'Animated video': '動畫影片',
   '3 min, captioned': '3 分鐘，附字幕',
   'Watch the video': '觀看影片',
+  'Chapter 12 interactive': '第 12 章互動教材',
+  'Neutron Diffraction Explorer': '中子繞射互動探索',
+  'Five interactive modules on neutron diffraction: fire a time of flight pulse and read d from arrival times, slow a 2 MeV neutron down in H, D, Be or C, switch KCl, NaCl and MnO between X-rays and neutrons, add scattered waves as arrows to see coherent and incoherent scattering, and cool MnO through its Néel temperature.':
+    '五個互動模組：發射飛行時間脈衝並由抵達時間讀出 d 值；讓 2 MeV 中子在 H、D、Be 或 C 中減速；在 X 光與中子之間切換 KCl、NaCl 與 MnO 的繞射圖；以箭頭相加散射波，理解相干與非相干散射；以及將 MnO 冷卻通過奈爾溫度。',
+  'Interactive': '互動教材',
+  '5 modules': '5 個模組',
+  'Open the explorer': '開啟互動教材',
   'More': '更多',
   'San Diego State University / Mechanical Engineering': '聖地牙哥州立大學 / 機械工程',
   'Multiscale Modeling of Materials Lab': '材料多尺度建模實驗室 (M3 Lab)',

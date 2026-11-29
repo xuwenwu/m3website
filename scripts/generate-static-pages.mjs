@@ -227,7 +227,7 @@ for (const language of ['en', 'zh-TW']) {
 }
 
 const sitemapRoutes = ['/', ...sectionPages.map(([slug]) => `/${slug}/`), ...projectSlugs.map((slug) => `/research/${slug}/`), ...newsPages.map(({ slug }) => `/news/${slug}/`)]
-const teachingDemoRoutes = ['crystal-systems', 'bcc-xrd', 'what-is-light'].map((slug) => `/teaching/me542/${slug}/`)
+const teachingDemoRoutes = ['crystal-systems', 'bcc-xrd', 'what-is-light', 'neutron-diffraction-explorer'].map((slug) => `/teaching/me542/${slug}/`)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${sitemapRoutes.flatMap((route) => ['en', 'zh-TW'].map((language) => `  <url>
