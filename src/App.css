@@ -1552,12 +1552,14 @@
   padding: 20px;
 }
 
-#news-2026-tms-program-committee-mpmd-council .news-card-media {
+#news-2026-tms-program-committee-mpmd-council .news-card-media,
+#news-2026-csrc-colloquium-invited-talk .news-card-media {
   height: auto;
   padding: 0;
 }
 
-#news-2026-tms-program-committee-mpmd-council .news-card-media img {
+#news-2026-tms-program-committee-mpmd-council .news-card-media img,
+#news-2026-csrc-colloquium-invited-talk .news-card-media img {
   display: block;
   height: auto;
   object-fit: contain;
