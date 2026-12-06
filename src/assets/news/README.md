@@ -28,6 +28,7 @@ The December 4, 2026 CSRC colloquium news post uses `csrc-end-of-year-2026.webp`
 It is derived from `PXL_20261205_003930613.jpg` (Pixel 10a, taken 4:39 p.m. Pacific
 on December 4, 2026), which the user emailed to himself on December 5, 2026
 (Gmail message `1a249d584c9a2014`) and identified as his photo from the CSRC
-End of Year Networking Event 2026. The complete frame is preserved, resized to
+End of Year Networking Event 2026. On December 6, 2026 he confirmed that he is the
+person in the photo and asked for his name in the caption. The complete frame is preserved, resized to
 1600 x 1200, with camera metadata removed. The screen in the photo reads
 "CSRC End of Year Networking Event 2026".
