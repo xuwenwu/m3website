@@ -1,0 +1,141 @@
+name: Build site release
+
+# Builds both website versions for every push to main, compares every file with
+# the live site, and publishes the files that differ as assets of the
+# "site-build" release. The office PC sync (tools/office-sync) picks them up, publishes /new
+# and then the main site, and checks every file. SDSU hosting cannot be reached
+# from GitHub-hosted runners, so nothing is uploaded from here.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  schedule:
+    # Hourly refresh in case the live site moved after the last build.
+    - cron: '23 * * * *'
+
+concurrency:
+  group: m3-site-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build and package changed files
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Read live release markers
+        id: state
+        shell: bash
+        run: |
+          set -euo pipefail
+          live() {
+            curl -fsS --connect-timeout 15 --max-time 30 "$1?build=${GITHUB_SHA}-$(date +%s)" | jq -r '.source_commit // empty'
+          }
+          LIVE_NEW=$(live https://mmm.sdsu.edu/new/site-release.json)
+          LIVE_ROOT=$(live https://mmm.sdsu.edu/site-release.json)
+          if [ -z "${LIVE_NEW}" ] || [ -z "${LIVE_ROOT}" ]; then
+            echo "Could not read the live release markers." >&2
+            exit 1
+          fi
+          echo "live_new=${LIVE_NEW}" >> "$GITHUB_OUTPUT"
+          echo "live_root=${LIVE_ROOT}" >> "$GITHUB_OUTPUT"
+          PREVIEW_ONLY=false
+          if git log -1 --format=%B | grep -qi '\[preview-only\]'; then PREVIEW_ONLY=true; fi
+          echo "preview_only=${PREVIEW_ONLY}" >> "$GITHUB_OUTPUT"
+          CURRENT=$(gh release download site-build --pattern manifest.json --output - 2>/dev/null \
+            | jq -r '[.source_commit, .bases.new.from_commit, .bases.root.from_commit] | join(",")' || true)
+          if [ "${LIVE_NEW}" = "${GITHUB_SHA}" ] && [ "${LIVE_ROOT}" = "${GITHUB_SHA}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Both live sites already show ${GITHUB_SHA}."
+          elif [ "${CURRENT}" = "${GITHUB_SHA},${LIVE_NEW},${LIVE_ROOT}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "The site-build release is already current."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.state.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.state.outputs.skip != 'true'
+        run: npm ci
+
+      - name: Run lint checks
+        if: steps.state.outputs.skip != 'true'
+        run: npm run lint
+
+      - name: Build and validate both versions of this commit
+        if: steps.state.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build:root
+          npm run test:seo:root
+          rm -rf "$RUNNER_TEMP/dist-root" && cp -a dist "$RUNNER_TEMP/dist-root"
+          npm run build:new
+          npm run test:seo:new
+          rm -rf "$RUNNER_TEMP/dist-new" && cp -a dist "$RUNNER_TEMP/dist-new"
+
+      - name: Fetch the live commits for Git comparisons
+        if: steps.state.outputs.skip != 'true'
+        shell: bash
+        env:
+          LIVE_NEW: ${{ steps.state.outputs.live_new }}
+          LIVE_ROOT: ${{ steps.state.outputs.live_root }}
+        run: |
+          set -uo pipefail
+          for sha in "${LIVE_NEW}" "${LIVE_ROOT}"; do
+            if [ "${sha}" != "${GITHUB_SHA}" ]; then
+              git fetch --no-tags --depth=1 origin "${sha}" || echo "Live commit ${sha} is not on GitHub; files the server hides will be uploaded."
+            fi
+          done
+
+      - name: Package changed files and manifest
+        if: steps.state.outputs.skip != 'true'
+        shell: bash
+        env:
+          LIVE_NEW: ${{ steps.state.outputs.live_new }}
+          LIVE_ROOT: ${{ steps.state.outputs.live_root }}
+          PREVIEW_ONLY: ${{ steps.state.outputs.preview_only }}
+        run: |
+          set -euo pipefail
+          EXTRA=()
+          if [ "${PREVIEW_ONLY}" = "true" ]; then EXTRA+=(--preview-only); fi
+          node scripts/build-site-release.mjs --out "$RUNNER_TEMP/release" --source "${GITHUB_SHA}" \
+            --new-dist "$RUNNER_TEMP/dist-new" --new-from "${LIVE_NEW}" \
+            --root-dist "$RUNNER_TEMP/dist-root" --root-from "${LIVE_ROOT}" \
+            "${EXTRA[@]}"
+          ls -la "$RUNNER_TEMP/release"
+
+      - name: Publish to the site-build release
+        if: steps.state.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh release view site-build >/dev/null 2>&1; then
+            gh release create site-build --prerelease --target "${GITHUB_SHA}" \
+              --title "Website build for the office PC sync" \
+              --notes "Updated automatically by the Build site release workflow. The office PC sync publishes these files to mmm.sdsu.edu. This is not a software release."
+          fi
+          for asset in $(gh release view site-build --json assets --jq '.assets[].name'); do
+            gh release delete-asset site-build "${asset}" --yes
+          done
+          shopt -s nullglob
+          ZIPS=("$RUNNER_TEMP"/release/*.zip)
+          if [ ${#ZIPS[@]} -gt 0 ]; then gh release upload site-build "${ZIPS[@]}" --clobber; fi
+          gh release upload site-build "$RUNNER_TEMP/release/manifest.json" --clobber

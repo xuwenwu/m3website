@@ -24,19 +24,21 @@ Each build contains 56 English/Traditional Chinese pages and three standalone te
 
 ## Publish
 
-Publish `/new/` first and verify it. Publish root when the user explicitly authorizes it. A request to update both authorizes both versions for that release.
+Publishing is automatic from the office PC. See `tools/office-sync/README.md`.
 
-Back up files that will be replaced and verify uploaded file hashes. Preserve server configuration, WordPress archives, server-managed analytics reports, and unrelated directories. Do not upload review fixtures, reports, private keys, `node_modules/`, or `.prerender/`.
+Push to `main` only after Wenwu approves the preview: a push to `main` publishes `/new/` and then root within about 10 minutes. Put `[preview-only]` in the commit message to publish `/new/` only. The office PC backs up the live versions of the files it replaces, publishes `/new/` first, checks every file against the build, and publishes root only after `/new/` checks out. It also updates the D: working copy and the Google Drive copy, and writes `X:\My Drive\CodexProjects\group-website-sync\status.json`.
 
-Keep the latest verified root-and-preview build pair and the original WordPress migration archive on cPanel. Store older deployment archives off-server, preserving their original relative paths and recording byte sizes and SHA-256 hashes. Verify downloaded copies before removing exact server archive files; preserve nonarchive analytics history and manifests. Remove transient upload ZIPs after successful extraction and live verification. Do not use broad age-based deletion or remove backup directories wholesale. The November 3, 2026 archive cleanup record is in `../drafts/storage-audit-20261103/`.
+Preserve server configuration, WordPress archives, server-managed analytics reports, and unrelated directories. Do not upload review fixtures, reports, private keys, `node_modules/`, or `.prerender/`.
 
-The existing SSH configuration is in `scripts/deploy-cpanel-new.ps1` and `scripts/deploy-cpanel-root.ps1`. Private keys remain outside this repository.
+Keep the latest verified root-and-preview build pair and the original WordPress migration archive on cPanel. Store older deployment archives off-server, preserving their original relative paths and recording byte sizes and SHA-256 hashes. Verify downloaded copies before removing exact server archive files; preserve nonarchive analytics history and manifests. Do not use broad age-based deletion or remove backup directories wholesale. The November 3, 2026 archive cleanup record is in `../drafts/storage-audit-20261103/`.
+
+The older manual SSH scripts are `scripts/deploy-cpanel-new.ps1` and `scripts/deploy-cpanel-root.ps1`. Private keys and tokens remain outside this repository.
 
 Each build publishes `site-release.json`, identifying its source Git commit, deployment base, and navigation version. Root and preview should have the same source commit and navigation version, with different bases.
 
 ## GitHub workflow
 
-Pushes to main validate both builds and deploy preview. If the same commit has already been published locally, the workflow recognizes its release marker and skips redundant SSH upload. This accommodates SDSU hosts that respond locally but time out from GitHub-hosted runners. Unpublished commits retain the existing automatic preview deployment.
+`.github/workflows/site-release.yml` runs on every push to main, hourly, and on demand. It validates both builds, compares every file with the live site, and publishes the files that differ, with a manifest of SHA-256 hashes, to the `site-build` release. GitHub-hosted runners cannot reach SDSU hosting over SSH, so the workflow uploads nothing to SDSU itself.
 
 ## Verify live
 
