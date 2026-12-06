@@ -119,8 +119,9 @@ function Publish-Zip([string]$zipPath, [string]$serverDir, [string]$zipName) {
   if ($r.Code -ne 0) { throw "cPanel upload failed: $($r.Text)" }
   $raw = $r.Text
   $up = $raw | ConvertFrom-Json
+  if ($up.PSObject.Properties.Name -contains 'result') { $up = $up.result }  # the CLI wraps UAPI results; HTTP does not
   $expected = (Get-Item -LiteralPath $zipPath).Length
-  if ($up.result.status -ne 1 -or $up.result.data.succeeded -ne 1 -or [int64]$up.result.data.uploads[0].size -ne $expected) {
+  if ($up.status -ne 1 -or $up.data.succeeded -ne 1 -or [int64]$up.data.uploads[0].size -ne $expected) {
     throw ('cPanel upload did not store the full zip: {0}' -f $raw)
   }
   $src = [Uri]::EscapeDataString(('{0}/{1}' -f $serverDir, $zipName))

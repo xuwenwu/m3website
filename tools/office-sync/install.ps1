@@ -90,6 +90,7 @@ if (-not $cfg.mode) {
     try {
       $r = Invoke-RestMethod -Uri "https://${h}:2083/execute/Fileman/get_file_content?dir=%2Fhome%2Fmmm%2Fpublic_html%2Fnew&file=site-release.json" `
         -Headers @{ Authorization = "cpanel mmm:$plain" } -TimeoutSec 30
+      if ($r.PSObject.Properties.Name -contains 'result') { $r = $r.result }
       if ($r.status -eq 1 -and ($r.data.content | ConvertFrom-Json).source_commit -eq $liveNewSha) {
         $cfg.mode = 'token'; $cfg.cpanelHost = $h
         Say "The token works with https://${h}:2083" 'Green'
