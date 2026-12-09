@@ -501,6 +501,19 @@ const zhText: Record<string, string> = {
     'TMS 2027 會議專題徵求摘要，主題為外場控制製程與凝固。',
   'Dr. Wenwu Xu will co-organize the symposium "Field-Assisted Material Processing and Solidification" at the TMS 2027 Annual Meeting & Exhibition, March 14-18, 2027, in Orlando, Florida. The symposium focuses on the use of external fields, including electric, magnetic, ultrasonic, electromagnetic, photonic, plasma, electrochemical, mechanical, and gravitational fields, to control transport, phase transformations, interfacial chemistry, processing, and solidification.':
     'Wenwu Xu 博士將共同組織 TMS 2027 Annual Meeting & Exhibition 的「Field-Assisted Material Processing and Solidification」會議專題，會議將於 2027 年 3 月 14-18 日在佛羅里達州奧蘭多舉行。此專題聚焦使用外場，包括電場、磁場、超音波場、電磁場、光子、電漿、電化學、機械與重力場，來控制傳輸、相變、介面化學、製程與凝固。',
+  'TMS Specialty Congress 2027: Call for Abstracts': 'TMS Specialty Congress 2027：摘要徵集',
+  'Conference / Call for Abstracts': '學術會議 / 摘要徵集',
+  'Abstracts are invited for four TMS meetings held together in Chicago, June 13 to 17, 2027. The deadline has been extended to December 15, 2026.':
+    '2027 年 6 月 13 日至 17 日於芝加哥同場舉行的四個 TMS 會議現正徵求摘要，截止日期已延長至 2026 年 12 月 15 日。',
+  'TMS Specialty Congress 2027 takes place June 13 to 17, 2027, at the Hyatt Regency McCormick Place in Chicago, Illinois. It brings four meetings together under one roof: the 9th World Congress on Integrated Computational Materials Engineering (ICME 2027), the 8th International Congress on 3D Materials Science (3DMS 2027), the 2nd Accelerating Discovery for Mechanical Behavior of Materials (MBM 2027), and the 1st World Congress on Autonomous Experimentation for Materials Science (AEMS 2027). Topics include computational materials design (using computer models to discover and design new materials), AI and machine learning, multiscale modeling, 3D imaging and characterization, mechanical behavior, and autonomous experimentation with robotics and AI agents. Abstracts are submitted through the new ScholarOne system with an existing TMS login. Students, collaborators, and colleagues working in these areas are warmly encouraged to submit.':
+    'TMS Specialty Congress 2027 將於 2027 年 6 月 13 日至 17 日在伊利諾州芝加哥 Hyatt Regency McCormick Place 舉行，同場匯集四個會議：第 9 屆整合式計算材料工程世界大會 (ICME 2027)、第 8 屆三維材料科學國際大會 (3DMS 2027)、第 2 屆材料力學行為加速探索會議 (MBM 2027)，以及第 1 屆材料科學自主實驗世界大會 (AEMS 2027)。主題涵蓋計算材料設計（以電腦模型探索與設計新材料）、AI 與機器學習、多尺度建模、三維影像與表徵、力學行為，以及結合機器人與 AI 代理的自主實驗。摘要須使用既有的 TMS 帳號透過新的 ScholarOne 系統提交。誠摯歡迎在相關領域工作的學生、合作者與同事踴躍投稿。',
+  'Submit an Abstract': '提交摘要',
+  'Congress website': '大會網站',
+  'TMS Specialty Congress 2027': 'TMS Specialty Congress 2027',
+  '3D Materials Science': '三維材料科學 (3D materials science)',
+  'Mechanical Behavior of Materials': '材料力學行為 (mechanical behavior of materials)',
+  'Autonomous Experimentation': '自主實驗 (autonomous experimentation)',
+  'Multiscale Modeling': '多尺度建模 (multiscale modeling)',
   'AI-ICME': 'AI-ICME',
   'Materials Informatics': '材料資訊學 (materials informatics)',
   'Materials Modeling': '材料建模 (materials modeling)',
