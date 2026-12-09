@@ -419,6 +419,9 @@ const zhText: Record<string, string> = {
   'Associate Professor': '副教授',
   'Graduate Student': '研究生',
   'Undergraduate Researcher': '大學生研究員',
+  'Creep testing of copper after thermal-elastic processing': '熱彈性處理後銅的潛變測試',
+  'Aaron is a fourth year mechanical engineering student who joins the lab through ME499 Special Study in Spring 2027. Aaron runs creep tests on pure copper after thermal-elastic processing (TEP), measuring how slowly the metal stretches under a steady load over time, to learn how the processing changes its long term strength.':
+    'Aaron 是機械工程系四年級學生，將於 2027 年春季透過 ME499 專題研究加入實驗室。Aaron 對經過熱彈性處理 (TEP) 的純銅進行潛變測試，量測金屬在持續負載下隨時間緩慢伸長的程度，以了解此處理如何改變材料的長期強度。',
   'Ph.D. Student': '博士生',
   'M.S. Student': '碩士生',
   'machine learning': '機器學習 (machine learning)',

@@ -50,6 +50,7 @@ import ethanPudasainiImage from './assets/team/ethan-pudasaini.jpg'
 import isaiahClemonsImage from './assets/team/isaiah-clemons.webp'
 import diegoCeaImage from './assets/team/diego-cea.webp'
 import andersTorgersonImage from './assets/team/anders-torgerson.webp'
+import aaronKuntoImage from './assets/team/aaron-kunto.webp'
 import wenwuImage from './assets/team/wenwu-xu.jpg'
 import LifeJourney, { lifeJourneyRoute } from './LifeJourney'
 import ConferenceJourney, { conferenceJourneyRoute } from './ConferenceJourney'
@@ -354,6 +355,7 @@ const imageRegistry: Record<string, string> = {
   'team/isaiah-clemons': isaiahClemonsImage,
   'team/diego-cea': diegoCeaImage,
   'team/anders-torgerson': andersTorgersonImage,
+  'team/aaron-kunto': aaronKuntoImage,
   'team/wenwu-xu': wenwuImage,
   'team/shahrier-hasan': shahrierImage,
   'team/katherine-whitmore': katherineImage,
