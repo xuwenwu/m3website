@@ -2,6 +2,9 @@
 date: 2026-12-14
 title: Materials Special Issue on Microstructure Evolution Under Extreme Processing Conditions
 category: Call for papers
+visibility: opportunity
+deadline: 2027-09-20
+status: Featured
 image: news/materials-2027
 imageAlt: Multiscale Modeling of Microstructure Evolution in Advanced Materials Under Extreme Processing Conditions
 link: https://www.mdpi.com/journal/materials/special_issues/165G7BB8M2
