@@ -1530,6 +1530,25 @@
   object-fit: cover;
 }
 
+#news-2026-materials-special-issue .news-card-media {
+  height: auto;
+  padding: 0;
+}
+
+#news-2026-materials-special-issue .news-card-media img {
+  display: block;
+  height: auto;
+  object-fit: contain;
+}
+
+#news-2026-materials-special-issue p {
+  overflow-wrap: anywhere;
+}
+
+#news-2026-materials-special-issue p:not(.date) + p {
+  margin-top: 1em;
+}
+
 .news-card-media.is-gallery img + img {
   border-left: 1px solid #ffffff;
 }

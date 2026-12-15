@@ -41,6 +41,7 @@ import mesaSuraTepSamplePrepImage from './assets/news/mesa-sura-tep-sample-prep.
 import molssiActCmsWorkshopImage from './assets/news/molssi-act-cms-workshop.jpg'
 import darpaMxoSparkTankImage from './assets/news/darpa-mxo-spark-tank-2026.webp'
 import tmsConferencePortraitImage from './assets/news/tms-conference-wenwu-xu-user-selected.webp'
+import materials2027Image from './assets/news/materials-2027.webp'
 import csrcEndOfYear2026Image from './assets/news/csrc-end-of-year-2026.webp'
 import skyImage from './assets/sky-soltero.jpg'
 import maraonBaniImage from './assets/team/maraon-bani.jpg'
@@ -346,6 +347,7 @@ const imageRegistry: Record<string, string> = {
   'news/molssi-act-cms-workshop': molssiActCmsWorkshopImage,
   'news/darpa-mxo-spark-tank-2026': darpaMxoSparkTankImage,
   'news/tms-conference-wenwu-xu-user-selected': tmsConferencePortraitImage,
+  'news/materials-2027': materials2027Image,
   'news/csrc-end-of-year-2026': csrcEndOfYear2026Image,
   'sky-soltero': skyImage,
   'team/maraon-bani': maraonBaniImage,
@@ -1940,7 +1942,9 @@ function App({ initialPath, staticMode = false }: AppProps) {
                     <span>{tx(post.category)}</span>
                     <h3><a href={sitePath(`/news/${post.slug}/`)}>{tx(post.title)}</a></h3>
                     <p className="date"><CalendarDays size={15} aria-hidden="true" />{formatDate(post.date, language)}</p>
-                    <p>{tx(post.body)}</p>
+                    {post.body.split(/\r?\n\r?\n/).map((paragraph) => (
+                      <p key={paragraph}>{tx(paragraph)}</p>
+                    ))}
                     {post.link && (
                       <a href={newsLink(post.link)} target={post.link.startsWith('http') ? '_blank' : undefined} rel={post.link.startsWith('http') ? 'noreferrer' : undefined}>
                         {tx(post.linkLabel || 'Read more')}
