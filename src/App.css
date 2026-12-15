@@ -1719,7 +1719,17 @@
   background: #ffffff;
 }
 
+.opportunity-banner {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+
 .opportunity-card {
+  scroll-margin-top: 84px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   align-content: start;
   gap: 14px;

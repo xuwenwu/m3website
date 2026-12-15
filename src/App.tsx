@@ -192,6 +192,8 @@ type NewsPost = {
 type OpportunityStatus = 'Active' | 'Featured' | 'Archived'
 
 type Opportunity = {
+  image?: string
+  imageAlt?: string
   slug: string
   title: string
   type: string
@@ -972,8 +974,10 @@ const projects: Project[] = Object.entries(projectModules)
   }))
   .sort((a, b) => a.title.localeCompare(b.title))
 
-const newsPosts: NewsPost[] = Object.entries(newsModules)
+const newsEntries = Object.entries(newsModules)
   .map(([path, raw]) => parseMarkdown(raw, slugFromPath(path)))
+
+const newsPosts: NewsPost[] = newsEntries
   .map((entry) => {
     const primaryImage = getImage(asString(entry.meta.image))
     const galleryImages = getImages(asArray(entry.meta.images))
@@ -997,12 +1001,17 @@ const newsPosts: NewsPost[] = Object.entries(newsModules)
   })
   .sort((a, b) => b.date.localeCompare(a.date))
 
-const opportunities: Opportunity[] = Object.entries(opportunityModules)
-  .map(([path, raw]) => parseMarkdown(raw, slugFromPath(path)))
+// Keep previously shared article URLs working while listing calls only in Opportunities.
+const opportunities: Opportunity[] = [
+  ...Object.entries(opportunityModules).map(([path, raw]) => parseMarkdown(raw, slugFromPath(path))),
+  ...newsEntries.filter((entry) => entry.meta.visibility === 'opportunity'),
+]
   .map((entry) => ({
     slug: entry.slug,
     title: asString(entry.meta.title),
-    type: asString(entry.meta.type),
+    type: asString(entry.meta.type) || asString(entry.meta.category),
+    image: getImage(asString(entry.meta.image)),
+    imageAlt: asString(entry.meta.imageAlt),
     deadline: asString(entry.meta.deadline),
     status: normalizeOpportunityStatus(asString(entry.meta.status)),
     summary: asString(entry.meta.summary),
@@ -1014,7 +1023,7 @@ const opportunities: Opportunity[] = Object.entries(opportunityModules)
     linkLabel: asString(entry.meta.linkLabel),
     secondaryLink: asString(entry.meta.secondaryLink),
     secondaryLinkLabel: asString(entry.meta.secondaryLinkLabel),
-    cta: asString(entry.meta.cta) || 'View details',
+    cta: asString(entry.meta.cta) || asString(entry.meta.linkLabel) || 'View details',
     body: entry.body,
   }))
   .sort((a, b) => (
@@ -1290,7 +1299,8 @@ function App({ initialPath, staticMode = false }: AppProps) {
     .map((group) => ({ group, members: people.filter((person) => person.group === group) }))
     .filter((section) => section.members.length > 0)
 
-  const highlightedNews = newsPosts.filter((post) => post.visibility !== 'archive')
+  const highlightedNews = newsPosts.filter((post) => post.visibility !== 'archive'
+    && (post.visibility !== 'opportunity' || pathname === sitePath(`/news/${post.slug}/`)))
   const latestNews = staticMode ? highlightedNews : highlightedNews.slice(0, 4)
   const archivedNews = newsPosts.filter((post) => post.visibility === 'archive')
   const archivedNewsByYear = Array.from(
@@ -2049,6 +2059,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 return (
                   <article
                     className={`opportunity-card${isUpcoming ? ' is-upcoming' : ''}${isArchived ? ' is-archived' : ''}`}
+                    id={opportunity.slug}
                     key={opportunity.slug}
                   >
                     <div className="opportunity-card-header">
@@ -2063,8 +2074,11 @@ function App({ initialPath, staticMode = false }: AppProps) {
                       {isUpcoming && <strong>{tx('Upcoming deadline')}</strong>}
                     </div>
                     <h3>{tx(opportunity.title)}</h3>
-                    <p className="opportunity-summary">{tx(opportunity.summary)}</p>
-                    <p>{tx(opportunity.body)}</p>
+                    {opportunity.image && <img className="opportunity-banner" src={opportunity.image} alt={tx(opportunity.imageAlt || '')} />}
+                    {opportunity.summary && <p className="opportunity-summary">{tx(opportunity.summary)}</p>}
+                    {opportunity.body.split(/\r?\n\r?\n/).map((paragraph) => (
+                      <p key={paragraph}>{tx(paragraph)}</p>
+                    ))}
                     {opportunity.role && <p className="opportunity-role"><strong>{tx('Role:')}</strong> {tx(opportunity.role)}</p>}
                     {opportunity.people.length > 0 && (
                       <div className="opportunity-people">
