@@ -32,3 +32,12 @@ End of Year Networking Event 2026. On December 6, 2026 he confirmed that he is t
 person in the photo and asked for his name in the caption. The complete frame is preserved, resized to
 1600 x 1200, with camera metadata removed. The screen in the photo reads
 "CSRC End of Year Networking Event 2026".
+
+# Sherwin Navindaran thesis defense photo
+
+The December 17, 2026 thesis defense news post uses `sherwin-thesis-defense-2026.webp`.
+It is derived from `Sherwin Thesis Defense Dec17-2026.jpg`, which the user uploaded on
+December 17, 2026 and asked to post with the news of Sherwin's successful master's
+thesis defense. The complete frame is preserved, resized to 1600 x 1200, with camera
+metadata removed. The screen in the photo shows the Nano-SCALPEL title slide with
+Sherwin Navindaran's name and the thesis committee.

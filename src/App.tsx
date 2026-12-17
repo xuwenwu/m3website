@@ -43,6 +43,7 @@ import darpaMxoSparkTankImage from './assets/news/darpa-mxo-spark-tank-2026.webp
 import tmsConferencePortraitImage from './assets/news/tms-conference-wenwu-xu-user-selected.webp'
 import materials2027Image from './assets/news/materials-2027.webp'
 import csrcEndOfYear2026Image from './assets/news/csrc-end-of-year-2026.webp'
+import sherwinThesisDefense2026Image from './assets/news/sherwin-thesis-defense-2026.webp'
 import skyImage from './assets/sky-soltero.jpg'
 import maraonBaniImage from './assets/team/maraon-bani.jpg'
 import adamMonroeImage from './assets/team/adam-monroe.jpg'
@@ -351,6 +352,7 @@ const imageRegistry: Record<string, string> = {
   'news/tms-conference-wenwu-xu-user-selected': tmsConferencePortraitImage,
   'news/materials-2027': materials2027Image,
   'news/csrc-end-of-year-2026': csrcEndOfYear2026Image,
+  'news/sherwin-thesis-defense-2026': sherwinThesisDefense2026Image,
   'sky-soltero': skyImage,
   'team/maraon-bani': maraonBaniImage,
   'team/adam-monroe': adamMonroeImage,

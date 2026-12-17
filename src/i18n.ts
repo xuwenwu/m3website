@@ -261,6 +261,14 @@ const zhText: Record<string, string> = {
   'Materials Simulation and Design section': 'Materials Simulation and Design（材料模擬與設計）分部',
   'Award': '獎助',
   'Talk': '演講',
+  'Student Research': '學生研究',
+  "Sherwin Navindaran Successfully Defends His Master's Thesis": 'Sherwin Navindaran 順利通過碩士論文口試',
+  "Congratulations to Sherwin Navindaran, who successfully defended his master's thesis at San Diego State University on December 17, 2026. His thesis, \"Nano-SCALPEL: Nanoparticle Spinning Cutting, Ablation, Lysis in Plasma Environmental Liquid for Blood Clot Removal,\" explores how tiny spinning nanoparticles can cut, ablate and break apart blood clots, a new approach to clot removal.":
+    '恭喜 Sherwin Navindaran 於 2026 年 12 月 17 日在聖地牙哥州立大學順利通過碩士論文口試。他的論文題目為「Nano-SCALPEL: Nanoparticle Spinning Cutting, Ablation, Lysis in Plasma Environmental Liquid for Blood Clot Removal」，探討如何利用旋轉的微小奈米顆粒切割、剝蝕並分解血栓，為清除血栓提供一種新方法。',
+  "His thesis committee was Dr. Wenwu Xu (Chair), Dr. Joaquin Camacho and Dr. Margherita Capriotti. The M3 Lab is proud of his hard work and persistence, and we wish him all the best in his next steps.":
+    '他的論文口試委員為 Wenwu Xu 博士（主席）、Joaquin Camacho 博士與 Margherita Capriotti 博士。M3 Lab 以他的努力與堅持為榮，並祝福他未來一切順利。',
+  "Dr. Wenwu Xu and Sherwin Navindaran smiling in front of a screen showing the Nano-SCALPEL thesis title slide and the thesis committee.": 'Wenwu Xu 博士與 Sherwin Navindaran 在顯示 Nano-SCALPEL 論文標題投影片與口試委員名單的螢幕前微笑合影。',
+  "Dr. Wenwu Xu (left) and Sherwin Navindaran after Sherwin's master's thesis defense on December 17, 2026.": 'Wenwu Xu 博士（左）與 Sherwin Navindaran 於 2026 年 12 月 17 日 Sherwin 碩士論文口試後合影。',
   'For students and faculty': '供學生與教師使用',
   'Find funded defense-related internships, scholarships, fellowships, and research opportunities, with AI-assisted matching.':
     '透過 AI 輔助配對，尋找有經費支持的國防相關實習、獎學金、研究獎助與研究機會。',
