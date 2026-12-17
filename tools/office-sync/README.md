@@ -11,7 +11,7 @@ cPanel sign-in and no manual commands.
 3. GitHub Actions (`.github/workflows/site-release.yml`) builds both versions,
    compares every file with the live site, and publishes the files that differ,
    plus `manifest.json`, as assets of the `site-build` release.
-4. Within 10 minutes, the office PC (`M3 website sync` in Task Scheduler) does this:
+4. Within 2 minutes of the build, the office PC (`M3 website sync` in Task Scheduler) does this:
    - updates the D: working copy (`git pull --ff-only`, skipped when it has
      uncommitted edits)
    - updates the Google Drive copy (any uncommitted edits are saved to `drafts\`
@@ -22,7 +22,7 @@ cPanel sign-in and no manual commands.
      (by hash, or by size for videos)
    - does the same for the main site, but only after /new checks out
 5. The PC writes `X:\My Drive\CodexProjects\group-website-sync\status.json`, which
-   Claude reads through Google Drive. Within 10 minutes, `last_result` should read
+   Claude reads through Google Drive. About 5 minutes after the push, `last_result` should read
    `all five copies at <commit>`. The full log is
    `%LOCALAPPDATA%\M3SiteSync\sync.log` on the PC.
 
@@ -60,3 +60,14 @@ delete `%LOCALAPPDATA%\M3SiteSync`.
   earlier zip uploads.
 - `.php`, `.htaccess` and `README.md` files are not served as they are, so they are
   uploaded when they change in Git and are not checked over HTTPS.
+
+## Change how often it checks
+
+Since 2026-12-17 it checks every 2 minutes. To change that on the PC without reinstalling:
+
+```powershell
+Set-ScheduledTask -TaskName 'M3 website sync' -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2)),(New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME")
+```
+
+Runs never overlap: the script holds a named mutex, and the task is set to
+`MultipleInstances IgnoreNew`.

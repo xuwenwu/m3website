@@ -1,4 +1,4 @@
-# M3 website sync for the office PC (runs every 10 minutes from Task Scheduler).
+# M3 website sync for the office PC (runs every 2 minutes from Task Scheduler).
 #
 # Keeps the five copies of mmm.sdsu.edu identical without any sign-in:
 #   1. D: working copy      git pull --ff-only (skipped if it has uncommitted edits)

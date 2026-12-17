@@ -8,7 +8,7 @@
 #   - picks the upload method: the SSH key already on this PC if the server accepts it,
 #     otherwise asks once for a cPanel API token and stores it with Windows DPAPI
 #     (only this Windows account on this PC can read it; it never leaves the PC)
-#   - schedules "M3 website sync" every 10 minutes and at sign-in
+#   - schedules "M3 website sync" every 2 minutes and at sign-in
 #   - runs a read-only check and shows where the five copies stand
 
 $ErrorActionPreference = 'Stop'
@@ -107,21 +107,21 @@ if (-not $cfg.mode) {
 
 $cfg | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stateDir 'config.json') -Encoding UTF8
 
-# 5. Schedule it: every 10 minutes and at sign-in, with no window.
+# 5. Schedule it: every 2 minutes and at sign-in, with no window.
 $psArgs = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$syncPath`""
 if ([Environment]::OSVersion.Version.Build -ge 19041) {
   $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument "--headless powershell.exe $psArgs"
 } else {
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-WindowStyle Hidden $psArgs"
 }
-$every10 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 10)
+$every2 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 2)
 $atLogon = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName 'M3 website sync' -Description 'Keeps the five copies of mmm.sdsu.edu in step. See tools/office-sync/README.md in xuwenwu/m3website.' `
-  -Action $action -Trigger @($every10, $atLogon) -Settings $settings -Principal $principal -Force | Out-Null
-Say 'Scheduled "M3 website sync": every 10 minutes and at sign-in.' 'Green'
+  -Action $action -Trigger @($every2, $atLogon) -Settings $settings -Principal $principal -Force | Out-Null
+Say 'Scheduled "M3 website sync": every 2 minutes and at sign-in.' 'Green'
 
 # 6. Read-only check of the five copies.
 Say ''
