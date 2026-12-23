@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { startCollaboratorMap } from './collaborator-map'
 import {
   ArrowLeft,
@@ -1165,7 +1166,19 @@ function App({ initialPath, staticMode = false }: AppProps) {
     const localizedPrefix = targetLanguage === 'zh-TW' ? '/zh-TW' : ''
     return `${deploymentBase}${localizedPrefix}${route}` || '/'
   }
+  // Keep the redesign isolated to the backup build, including future builds of root.
+  const previewLayout = deploymentBase === '/new'
+  const previewHome = previewLayout && pathname === sitePath('/')
+  const label = (en: string, zh: string) => language === 'zh-TW' ? zh : en
   const profileHref = sitePath('/people/#wenwu-xu')
+  const homeDisclosure = (title: string, content: ReactNode) => previewHome ? (
+    <details className="review-disclosure" onToggle={(event) => {
+      if (event.currentTarget.open) window.dispatchEvent(new Event('resize'))
+    }}>
+      <summary>{title}</summary>
+      {content}
+    </details>
+  ) : content
   const languagePath = (targetLanguage: Language) => {
     const withoutBase = pathname.startsWith(deploymentBase) ? pathname.slice(deploymentBase.length) : pathname
     const withoutLanguage = withoutBase.replace(/^\/zh-TW(?=\/|$)/i, '') || '/'
@@ -1181,12 +1194,34 @@ function App({ initialPath, staticMode = false }: AppProps) {
   const [collaboratorCountry, setCollaboratorCountry] = useState('All')
   const [collaboratorArea, setCollaboratorArea] = useState('All')
   const [visitorStats, setVisitorStats] = useState<VisitorStats | null>(null)
-  const [showProjectDetails, setShowProjectDetails] = useState(staticMode)
+  const [showProjectDetails, setShowProjectDetails] = useState(staticMode || previewHome)
   const collaboratorMapElementRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     updateDocumentLanguage(language)
   }, [language])
+
+  useEffect(() => {
+    if (!previewHome) return
+    const reveal = () => {
+      let id: string
+      try { id = decodeURIComponent(window.location.hash.slice(1)) } catch { return }
+      const target = document.getElementById(id)
+      if (!target) return
+      const sectionDisclosure = ['research', 'people', 'collaborators'].includes(id)
+        ? target.querySelector<HTMLDetailsElement>(':scope > details.review-disclosure')
+        : null
+      let panel = sectionDisclosure ?? target.closest<HTMLDetailsElement>('details.review-disclosure')
+      while (panel) {
+        panel.open = true
+        panel = panel.parentElement?.closest<HTMLDetailsElement>('details.review-disclosure') ?? null
+      }
+      requestAnimationFrame(() => target.scrollIntoView({block: 'start'}))
+    }
+    reveal()
+    window.addEventListener('hashchange', reveal)
+    return () => window.removeEventListener('hashchange', reveal)
+  }, [previewHome, visitorStats])
 
   useEffect(() => {
     if (!window.location.hash) return
@@ -1315,6 +1350,12 @@ function App({ initialPath, staticMode = false }: AppProps) {
     }, new Map<string, NewsPost[]>()).entries(),
   ).sort(([yearA], [yearB]) => yearB.localeCompare(yearA))
   const activeOpportunities = opportunities.filter((opportunity) => opportunityRank(opportunity) < 2)
+  const opportunityGroups = previewLayout ? [
+    { id: 'open-opportunities', heading: label('Open opportunities', '開放中的機會'), entries: activeOpportunities },
+    { id: 'opportunity-archive', heading: label('Archive', '歷年機會'), entries: opportunities.filter((opportunity) => opportunityRank(opportunity) >= 2) },
+  ] : [{ id: 'opportunities-list', heading: '', entries: opportunities }]
+  const homeProjects = ['electro-nano-pulsing', 'flash-sintering', 'ai-ml-materials']
+    .flatMap((slug) => projects.filter((project) => project.slug === slug))
   const recentVisitorDays = visitorStats?.daily.slice(-14) ?? []
   const maxDailyPageviews = Math.max(1, ...recentVisitorDays.map((day) => day.pageviews))
   const renderNavLink = (item: (typeof navItems)[number], className?: string) => {
@@ -1396,7 +1437,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
         </div>
       </nav>
 
-      <main id="main-content" tabIndex={-1}>
+      <main id="main-content" tabIndex={-1} className={previewHome ? 'review-home' : undefined}>
         {pathname === sitePath(lifeJourneyRoute) && (
           <LifeJourney language={language} profileHref={profileHref} />
         )}
@@ -1616,6 +1657,35 @@ function App({ initialPath, staticMode = false }: AppProps) {
           </div>
         </section>
 
+        {previewHome && (
+          <section className="section review-showcase" aria-labelledby="review-showcase-title">
+            <div className="section-heading wide compact">
+              <p className="eyebrow">{tx('Research')}</p>
+              <h2 id="review-showcase-title">{label('Where to start', '從這裡探索')}</h2>
+            </div>
+            <div className="project-grid">
+              {homeProjects.map((project) => (
+                <article className="project-card review-project" key={project.slug}>
+                  <div className="project-copy">
+                    <span className="tag">{tx(project.theme)}</span>
+                    <h3>{tx(project.title)}</h3>
+                    <p>{tx(project.summary)}</p>
+                    <a className="project-detail-link" href={sitePath(`/research/${project.slug}/`)}>
+                      {tx('View project details')} <ChevronRight size={16} aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <nav className="review-links" aria-label={label('Explore M3 Lab', '探索 M3 Lab')}>
+              <a href={sitePath('/research/')}>{label('All research', '所有研究')}</a>
+              <a href={profileHref}>{label('Meet Wenwu Xu', '認識 Wenwu Xu')}</a>
+              <a href={sitePath('/teaching/')}>{label('Teaching & learning modules', '教學與學習模組')}</a>
+              <a href={sitePath('/opportunities/')}>{tx('Opportunities')}</a>
+            </nav>
+          </section>
+        )}
+
         <section className="section intro-section">
           <div className="section-heading">
             <p className="eyebrow">{tx('Lab mission')}</p>
@@ -1670,6 +1740,9 @@ function App({ initialPath, staticMode = false }: AppProps) {
               {tx('Current projects connect atomistic simulation, microstructure characterization, field-assisted processing, and data-driven materials design.')}
             </p>
           </div>
+          {previewHome && <div className="review-links"><a href={sitePath('/research/')}>{label('Browse all research projects', '瀏覽所有研究計畫')}</a></div>}
+          {homeDisclosure(label('Show the full research overview here', '在此展開完整研究總覽'), (
+          <>
           <div className="filter-row" aria-label={copy.researchFilterAria}>
             {researchThemes.map((theme) => (
               <button
@@ -1751,6 +1824,8 @@ function App({ initialPath, staticMode = false }: AppProps) {
               )}
             </div>
           )}
+          </>
+          ))}
         </section>
 
         {publications.length > 0 && (
@@ -1881,6 +1956,15 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 {tx('The M3 Lab brings together graduate students, undergraduate researchers, alumni, and collaborators working across modeling, processing, and characterization.')}
               </p>
             </div>
+            {previewLayout && (
+              <nav className="review-links" aria-label={label('Jump to team section', '跳至團隊分區')}>
+                {previewHome && <a href={profileHref}>{label('Wenwu Xu · Lab Director', 'Wenwu Xu · 實驗室主持人')}</a>}
+                {groupedPeople.map(({group}) => (
+                  <a key={group} href={`${sitePath('/people/')}#${encodeURIComponent(`${group}-title`)}`}>{tx(group)}</a>
+                ))}
+              </nav>
+            )}
+            {homeDisclosure(label('Show the full team and alumni directory', '展開完整團隊與校友名錄'), (
             <div className="people-groups">
               {groupedPeople.map((section) => (
                 <section key={section.group} className="people-group" aria-labelledby={`${section.group}-title`}>
@@ -1924,6 +2008,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 </section>
               ))}
             </div>
+            ))}
           </section>
         )}
 
@@ -2053,8 +2138,11 @@ function App({ initialPath, staticMode = false }: AppProps) {
             </article>
           )}
           {opportunities.length > 0 && (
+            opportunityGroups.filter((group) => group.entries.length > 0).map((group) => (
+            <Fragment key={group.id}>
+            {group.heading && <h3 className="review-group-heading" id={group.id}>{group.heading}</h3>}
             <div className="opportunity-grid">
-              {opportunities.map((opportunity) => {
+              {group.entries.map((opportunity) => {
                 const deadlineDays = daysUntil(opportunity.deadline)
                 const isArchived = opportunity.status === 'Archived' || deadlineDays < 0
                 const isUpcoming = !isArchived && deadlineDays <= 60
@@ -2121,6 +2209,8 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 )
               })}
             </div>
+            </Fragment>
+            ))
           )}
         </section>
 
@@ -2132,9 +2222,17 @@ function App({ initialPath, staticMode = false }: AppProps) {
               {tx('The lab welcomes prospective graduate, undergraduate, visiting, and collaborator inquiries that connect clearly to M3 Lab research.')}
             </p>
           </div>
+          {previewLayout && (
+            <nav className="review-links" aria-label={label('Ways to join', '加入實驗室的方式')}>
+              {joinTracks.map((track, index) => (
+                <a key={track.title} href={`#join-track-${index + 1}`}>{tx(track.title)}</a>
+              ))}
+              <a href="#email-checklist-title">{tx('What to include in your email')}</a>
+            </nav>
+          )}
           <div className="join-grid">
-            {joinTracks.map((track) => (
-              <article key={track.title}>
+            {joinTracks.map((track, index) => (
+              <article key={track.title} id={previewLayout ? `join-track-${index + 1}` : undefined}>
                 <BriefcaseBusiness size={22} aria-hidden="true" />
                 <h3>{tx(track.title)}</h3>
                 <p>{tx(track.body)}</p>
@@ -2287,6 +2385,11 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 {tx('Meet collaborators, co-authors, advisors, and professional colleagues connected through research, teaching, scientific symposia, committees, and workshops across universities, national laboratories, industry, and research organizations.')}
               </p>
             </div>
+            {previewHome && <div className="review-links">
+              <a href={sitePath('/collaborators/')}>{label('Open the collaboration map and directory', '查看合作地圖與完整名錄')}</a>
+            </div>}
+            {homeDisclosure(label('Show the full map and directory here', '在此展開完整地圖與名錄'), (
+            <>
             {collaboratorMapLocations.length > 0 && (
               <div className="collaborator-map-panel" aria-labelledby="collaborator-map-title">
                 <div className="collaborator-map-header">
@@ -2416,6 +2519,8 @@ function App({ initialPath, staticMode = false }: AppProps) {
                 )}
               </div>
             </div>
+            </>
+            ))}
           </section>
         )}
 

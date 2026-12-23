@@ -3496,3 +3496,41 @@ code {
     font-size: 29px;
   }
 }
+
+/* Layout review on the /new build only; selectors are inactive on root. */
+.review-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1.25rem;
+  margin: .75rem 0 1.35rem;
+}
+
+.review-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.review-home .review-showcase { padding-block: clamp(2.25rem, 5vw, 4.5rem); }
+.review-home .review-showcase .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.review-project .project-copy { height: 100%; }
+.review-home .review-disclosure { overflow-wrap: anywhere; }
+.review-home .review-disclosure summary {
+  padding: .85rem 1rem;
+  border: 1px solid #c9c7c1;
+  border-radius: .5rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.review-home .review-disclosure[open] summary { margin-bottom: 1.5rem; }
+.review-group-heading { margin: 2rem 0 .85rem; }
+[id^='join-track-'], .people-section:has(.review-links) .people-group > [id], .review-group-heading { scroll-margin-top: 6rem; }
+
+@media (max-width: 760px) {
+  .review-home .review-showcase .project-grid { grid-template-columns: minmax(0, 1fr); }
+  .review-home .review-showcase { padding-block: 2rem; }
+}
