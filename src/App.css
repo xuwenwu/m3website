@@ -3513,11 +3513,15 @@ code {
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: .22em;
+  color: var(--teal-dark);
 }
 
 .review-home .review-showcase { padding-block: clamp(2.25rem, 5vw, 4.5rem); }
 .review-home .review-showcase .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.review-project .project-copy { height: 100%; }
+.review-home .review-project { grid-template-columns: minmax(0, 1fr); }
+.review-project .project-copy { display: flex; flex-direction: column; align-items: flex-start; height: 100%; }
+.review-project .project-copy h3 { font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.review-project .project-detail-link { margin-top: auto; padding-top: .75rem; }
 .review-home .review-disclosure { overflow-wrap: anywhere; }
 .review-home .review-disclosure summary {
   padding: .85rem 1rem;
