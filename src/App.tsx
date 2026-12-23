@@ -1167,7 +1167,7 @@ function App({ initialPath, staticMode = false }: AppProps) {
     return `${deploymentBase}${localizedPrefix}${route}` || '/'
   }
   // Keep the redesign isolated to the backup build, including future builds of root.
-  const previewLayout = deploymentBase === '/new'
+  const previewLayout = deploymentBase === '' || deploymentBase === '/new'
   const previewHome = previewLayout && pathname === sitePath('/')
   const label = (en: string, zh: string) => language === 'zh-TW' ? zh : en
   const profileHref = sitePath('/people/#wenwu-xu')
